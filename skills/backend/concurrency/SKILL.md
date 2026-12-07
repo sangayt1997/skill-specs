@@ -1,6 +1,6 @@
 ---
 name: concurrency
-description: Design, implement, debug, or review concurrent and parallel code with explicit ownership, synchronization, cancellation, ordering, bounded work, and resource lifetimes. Apply when threads, tasks, processes, async operations, shared state, or races affect correctness or throughput; consult the actual language and runtime memory model before selecting primitives.
+description: Design, implement, debug, or review concurrent and parallel code: race conditions, deadlocks, locks, atomics, channels, async/await and event-loop blocking, thread and worker pools, bounded fan-out, cancellation, and resource lifetimes. Use when shared state, parallel tasks, or async operations affect correctness or throughput; consult the runtime's memory model before choosing primitives. Not for cross-service replication or consensus (use `distributed-systems`), SQL isolation levels (use `sql`), or general bug hunting (use `debugging`).
 ---
 
 # Concurrency
@@ -17,7 +17,7 @@ Build concurrent systems whose safety, progress, cancellation, and capacity prop
 6. Implement the smallest synchronization surface that preserves the invariants.
 7. Exercise races, cancellation, overload, partial failure, and shutdown with appropriate tooling.
 
-## Non-negotiable guardrails
+## Guardrails
 
 - Do not infer thread safety from tests passing or from an operation appearing atomic.
 - Establish a documented happens-before or message-passing relationship for every cross-task state transfer.
@@ -95,7 +95,7 @@ Local locks do not protect across processes. Distributed locks need ownership to
 
 Closing a shared queue, executor, connection, or file is an ownership operation. Prevent writes after closure and partially initialized observations.
 
-## Testing and diagnosis
+## Testing, diagnosis, and verification
 
 - Run the ecosystem's race detector, thread sanitizer, deadlock detector, or concurrency analyzer when available.
 - Replace sleeps with barriers, latches, controllable clocks, or deterministic schedulers.
@@ -103,10 +103,10 @@ Closing a shared queue, executor, connection, or file is an ownership operation.
 - Test cancellation before start, during waits, mutation, and cleanup.
 - Test saturation, slow consumers, worker failure, and shutdown with work in flight.
 - Verify results and liveness with bounded test deadlines.
-- Treat flakiness as evidence to investigate, never as a reason to add arbitrary delay.
+- Treat flakiness as evidence to investigate, never as a reason to add arbitrary delay; for root-causing a failure beyond concurrency mechanics (use `debugging`).
 
 Instrument active work, queue depth and age, saturation, rejected work, wait time, duration, cancellations, and timeouts. Keep identifiers low-cardinality and propagate trace context intentionally.
 
 ## Completion report
 
-Report the concurrency model, owned and shared state, invariants, limits, cancellation and shutdown semantics, failure behavior, verification performed, and residual risks. If correctness depends on a runtime guarantee, cite its versioned memory-model or synchronization documentation.
+Report the concurrency model, owned and shared state, invariants, limits, cancellation and shutdown semantics, failure behavior, verification performed, and residual risks. List checks actually run (race detector, stress runs, tests, with results) separately from checks not run or only recommended; never claim a race is fixed or verified when no check exercised it. If correctness depends on a runtime guarantee, cite its versioned memory-model or synchronization documentation.

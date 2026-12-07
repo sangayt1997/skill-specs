@@ -18,14 +18,18 @@ body:
     attributes:
       label: Category
       options:
+        - planning
         - core
+        - architecture
         - frontend
+        - design
+        - mobile
         - backend
         - database
-        - architecture
         - quality
         - security
         - devops
+        - ai
         - new category requiring discussion
     validations:
       required: true

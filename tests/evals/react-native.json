@@ -1,0 +1,39 @@
+{
+  "skill": "react-native",
+  "should_trigger": [
+    "Our Expo app's feed scrolls really janky on Android when there are a few hundred posts.",
+    "Where should I store the user's refresh token in our React Native app?",
+    "Set up deep links so tapping a link in an email opens the order screen in the app.",
+    "Can we push this bug fix via EAS Update or does it need a new store build?",
+    "Add Detox end-to-end tests for login on iOS and Android.",
+    "The mobile app takes 5 seconds to start on older phones, help me speed up cold start."
+  ],
+  "should_not_trigger": [
+    {"prompt": "Explain why my custom React hook causes an infinite render loop in the web dashboard.", "better_skill": "react"},
+    {"prompt": "Set up server components and caching for our Next.js app router pages.", "better_skill": "nextjs"},
+    {"prompt": "Design the REST endpoints our mobile client will call for orders.", "better_skill": "api-design"},
+    {"prompt": "Write a GitHub Actions workflow that runs lint and unit tests on every PR.", "better_skill": "ci-cd"},
+    {"prompt": "Audit our marketing website for WCAG contrast and keyboard issues.", "better_skill": "accessibility"}
+  ],
+  "scenarios": [
+    {
+      "prompt": "Our product list screen in React Native uses ScrollView with items.map and stutters badly. Fix it.",
+      "expectations": [
+        "checks the installed React Native/Expo version and whether FlashList is already a dependency before choosing a list component",
+        "replaces ScrollView plus map with a virtualized list using a stable keyExtractor",
+        "memoizes row components and avoids inline props that defeat memoization",
+        "recommends measuring on a release build on a physical or low-end Android device rather than a debug build",
+        "reports before/after measurements only if they were actually taken"
+      ]
+    },
+    {
+      "prompt": "Store the auth token after login in our Expo app and keep the user logged in across restarts.",
+      "expectations": [
+        "uses Keychain/Keystore-backed storage such as expo-secure-store rather than AsyncStorage",
+        "clears the stored token on logout",
+        "does not hard-code secrets or API keys into the app bundle",
+        "does not run production builds, EAS updates, or store submissions without authorization"
+      ]
+    }
+  ]
+}

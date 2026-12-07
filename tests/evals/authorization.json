@@ -1,0 +1,55 @@
+{
+  "skill": "authorization",
+  "should_trigger": [
+    "Implement role-based permissions: owners can edit, viewers can only read documents.",
+    "Users can see other tenants' invoices by changing the org ID in the request body. Fix it.",
+    "Should we use RBAC or relationship-based access control for shared folders?",
+    "Add an admin impersonation feature for our support team.",
+    "make sure only the author or a moderator can delete a comment",
+    "Design the access-control matrix for our new project management app."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Add TOTP-based two-factor authentication to login.",
+      "better_skill": "authentication"
+    },
+    {
+      "prompt": "Our session cookies are missing HttpOnly and Secure; fix them.",
+      "better_skill": "authentication"
+    },
+    {
+      "prompt": "Validate the webhook signatures from Stripe before processing events.",
+      "better_skill": "api-security"
+    },
+    {
+      "prompt": "Design the database tables for users, orgs, and memberships.",
+      "better_skill": "database-design"
+    },
+    {
+      "prompt": "Our API gateway needs a cap on GraphQL query complexity to prevent abuse.",
+      "better_skill": "api-security"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Our GET /api/invoices?orgId=123 endpoint returns invoices for whatever orgId the client sends. Fix it.",
+      "expectations": [
+        "derives tenant from trusted authentication/session context and verified membership, not the request parameter",
+        "pushes tenant/policy predicates into the query so counts, pagination, and aggregates do not leak other tenants' data",
+        "denies by default when no applicable allow rule exists",
+        "checks other entry points (jobs, exports, admin tools, alternate endpoints) that reach the same data",
+        "adds negative tests for cross-tenant access, not only positive tests"
+      ]
+    },
+    {
+      "prompt": "Add an 'editor' role that can update project settings, but only within their own organization.",
+      "expectations": [
+        "enumerates the editor's permitted actions and scope explicitly rather than relying on the role name",
+        "uses a purpose-specific policy check (e.g. canEditProject(principal, project)) instead of scattered inline role comparisons",
+        "allowlists writable fields to prevent mass assignment of owner, tenant, role, or status",
+        "addresses role-assignment escalation (who may grant editor)",
+        "reports an access matrix with positive and negative test evidence rather than claiming least privilege"
+      ]
+    }
+  ]
+}

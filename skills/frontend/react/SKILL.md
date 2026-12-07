@@ -1,6 +1,6 @@
 ---
 name: react
-description: Implement, refactor, debug, or review React components and hooks using pure rendering, explicit state ownership, correct effects, stable identity, composition, concurrency, and measured optimization. Apply to React-specific UI behavior; defer routing, server rendering, and data-cache semantics to the active framework.
+description: Implement, refactor, debug, or review React components and hooks: pure rendering, state ownership, effects and their dependencies, keys and identity, composition, concurrent features, and measured memoization. Use for React UI behavior such as useEffect loops, stale state, unnecessary re-renders, or component design. Not for React Native platform concerns (use `react-native`), Next.js routing and caching (use `nextjs`), app-wide store choice (use `state-management`), or type modeling (use `typescript`).
 ---
 
 # React
@@ -20,9 +20,9 @@ Inspect the installed React version, renderer, framework, compiler configuration
 7. Test behavior through the rendered UI, including errors, pending work, cleanup, remounting, and accessibility.
 8. Run the repository's lint, type, test, and production-build checks appropriate to the change.
 
-Do not replace the project's state library, framework data layer, component system, or compiler setup unless requested or clearly required by the scoped task.
+Do not replace the project's state library, framework data layer, component system, or compiler setup unless requested or clearly required by the scoped task. For prop and hook type modeling (use `typescript`); for Next.js routing, caching, and server boundaries (use `nextjs`); for React Native platform concerns (use `react-native`).
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** keep Components and Hooks pure and idempotent during render.
 - **MUST** treat props and state as immutable snapshots and update through supported setters or dispatch.
@@ -97,7 +97,7 @@ Choose controlled components when parents must coordinate or persist the value; 
 
 Use a reducer when transitions are complex, several fields change together, or centralizing event-to-state logic improves correctness. A reducer must remain pure.
 
-Use the state-management skill when deciding between URL, server cache, persistent storage, external stores, and shared client state.
+When deciding between URL, server cache, persistent storage, external stores, and shared client state (use `state-management`).
 
 ## Derived Data
 
@@ -215,19 +215,6 @@ Use the framework's supported data and mutation primitives. In versions supporti
 
 Native forms provide keyboard, submission, autofill, and no-script behavior. Preserve those capabilities unless the application deliberately replaces them.
 
-## Suspense and Lazy Loading
-
-Use `lazy` to defer component code that is expensive and not needed initially. Place `Suspense` around a meaningful region whose supported data or code can suspend.
-
-- Keep navigation and task context visible while a region waits.
-- Make fallback dimensions stable and accessible.
-- Avoid a boundary so high that one slow leaf replaces the whole page.
-- Avoid many tiny fallbacks that produce visual noise.
-- Use transitions to retain already revealed content during non-urgent updates when appropriate.
-- Let the active framework define data-fetching integration; arbitrary Effect fetches do not activate Suspense.
-
-Suspense does not catch errors; pair it with an appropriate error boundary when failure is possible.
-
 ## Error Boundaries
 
 Error boundaries contain unexpected render failures in their descendant tree. Scope them around units users can recover independently while preserving application navigation and work.
@@ -236,34 +223,9 @@ Expected validation and domain errors should be modeled and rendered normally. E
 
 Log technical detail with privacy-safe context, show actionable user-facing recovery, and reset the boundary when the failed resource identity changes. Do not expose stack traces or opaque diagnostics as user copy.
 
-## Concurrency and Responsiveness
+## Suspense, Concurrency, and Performance
 
-Urgent updates such as typing and direct manipulation should remain immediate. Use a Transition for non-urgent rendering work whose pending state and interruption semantics are acceptable. Use a deferred value when a slower subtree may lag behind a rapidly changing input.
-
-- Do not use a Transition to control text input state.
-- Show pending feedback without hiding already useful content.
-- Expect transition work to be interrupted and restarted; render and state transitions must remain pure.
-- Preserve ordering and correctness for asynchronous actions according to the installed API; not every custom async wrapper handles ordering automatically.
-
-Concurrency changes scheduling, not computational cost. Reduce or partition expensive work if total main-thread time remains excessive.
-
-## Performance and Memoization
-
-Profile production builds with React DevTools and browser tools. Determine whether cost comes from component execution, DOM changes, layout/paint, effects, data transformation, or third-party work.
-
-Before memoizing:
-
-1. remove unnecessary Effects and cascading updates;
-2. keep state local and children compositional;
-3. fix unstable keys and overly broad context;
-4. reduce expensive work and data volume; and
-5. measure the remaining component path.
-
-Use `memo` when a component rerenders often with equal props and its render is demonstrably expensive. Use `useMemo` for an expensive calculation or required stable value, and `useCallback` when function identity matters to an optimized child or dependency.
-
-Inspect whether React Compiler is enabled. Stable React Compiler can apply automatic memoization; for new compiled code, prefer pure idiomatic React and rely on compiler analysis unless precise control is needed. Preserve existing manual memoization unless measured testing supports removal, because compilation output and dependency identity can change.
-
-Memoization has comparison, memory, dependency, and maintenance cost. It does not fix impure rendering or incorrect Effects.
+Suspense boundaries and `lazy`, transitions, deferred values, profiling, `memo`/`useMemo`/`useCallback`, and React Compiler guidance live in a reference. Read [references/performance-and-concurrency.md](references/performance-and-concurrency.md) when a change involves loading boundaries, code splitting, responsiveness, profiling, memoization, or compiler configuration.
 
 ## Accessibility
 
@@ -275,7 +237,7 @@ Render semantic HTML, preserve keyboard behavior, label controls, expose state, 
 - Preserve focus through conditional rendering and list changes.
 - Announce asynchronous outcomes without duplicate live-region updates.
 
-Apply the accessibility skill for a complete review.
+For a complete accessibility review (use `accessibility`).
 
 ## Testing
 
@@ -292,17 +254,21 @@ Test observable behavior through roles, names, labels, text, and user interactio
 
 Avoid snapshots as the only assertion for interactive behavior. Do not make production code more complex solely to reach implementation details from tests.
 
-## Review Checklist and Output
+## Verification
 
-Before finishing:
+Before finishing, run and record:
 
-1. Confirm render purity, immutable updates, and Hook rules.
+1. Confirm render purity, immutable updates, and Hook rules (the project's `eslint-plugin-react-hooks` or equivalent lint passes without new suppressions).
 2. Remove redundant state and unnecessary Effects.
-3. Verify state ownership, controlled behavior, keys, and reset semantics.
-4. Check cleanup, races, stale closures, errors, and pending states.
-5. Test semantic output, keyboard access, focus, and assistive-technology relationships.
-6. Profile before retaining performance-specific complexity.
-7. Run lint, type checks, focused tests, and the applicable production build.
+3. Verify state ownership, controlled behavior, keys, and reset semantics, including list reorder tests where identity matters.
+4. Check cleanup, races, stale closures, errors, and pending states under Strict Mode remounting.
+5. Test semantic output, keyboard access, focus, and assistive-technology relationships with role/name queries.
+6. Profile a production build (React DevTools Profiler, browser performance panel) before retaining performance-specific complexity.
+7. Run type checks, focused tests, and the applicable production build.
+
+For a failing test whose cause is unclear (use `debugging`).
+
+## Report
 
 Report substantial work as:
 
@@ -314,8 +280,9 @@ React change:
 - Identity and async behavior:
 - Accessibility behavior:
 - Performance evidence:
-- Validation performed:
+- Checks run (with results):
+- Checks not run or only recommended:
 - Trade-offs or remaining risks:
 ```
 
-Do not call code idiomatic, concurrent-safe, accessible, or optimized merely because it uses modern hooks. Demonstrate the behavior and preserve the project's actual runtime contract.
+Never claim verification that was not performed. Do not call code idiomatic, concurrent-safe, accessible, or optimized merely because it uses modern hooks. Demonstrate the behavior and preserve the project's actual runtime contract.

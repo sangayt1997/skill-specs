@@ -1,0 +1,46 @@
+{
+  "skill": "ci-cd",
+  "should_trigger": [
+    "Set up GitHub Actions to lint, test, build, and publish our Docker image.",
+    "Our pipeline rebuilds the app separately for staging and production. Is that a problem?",
+    "Lock down our workflow permissions; the GITHUB_TOKEN currently has write-all.",
+    "Our pipeline takes 45 minutes. Speed it up.",
+    "fork PRs can read our secrets in the pull_request_target workflow, fix it",
+    "Replace static AWS keys in CI with OIDC federation."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Roll out v4.2 to production with a canary and watch error rates.",
+      "better_skill": "deployment"
+    },
+    {
+      "prompt": "Write Terraform modules for our VPC and EKS cluster.",
+      "better_skill": "infrastructure-as-code"
+    },
+    {
+      "prompt": "Make our Dockerfile smaller and run as non-root.",
+      "better_skill": "docker"
+    },
+    {
+      "prompt": "Decide which kinds of tests we need and where each should gate.",
+      "better_skill": "testing"
+    },
+    {
+      "prompt": "Clean up our git branching strategy and commit conventions.",
+      "better_skill": "git-workflow"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Create a GitHub Actions workflow that runs tests on PRs and, on merge to main, builds and pushes an image to ECR and deploys to staging.",
+      "expectations": [
+        "sets workflow/job token permissions to least privilege, defaulting to read-only",
+        "separates untrusted PR validation from privileged publish/deploy jobs and never exposes secrets to fork code",
+        "uses short-lived OIDC federated credentials instead of static cloud keys",
+        "pins third-party actions to immutable revisions",
+        "builds the artifact once and promotes the same digest rather than rebuilding per environment",
+        "sets job timeouts and concurrency groups, and does not trigger a deployment without authorization"
+      ]
+    }
+  ]
+}

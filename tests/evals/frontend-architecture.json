@@ -1,0 +1,45 @@
+{
+  "skill": "frontend-architecture",
+  "should_trigger": [
+    "Three teams work in our single React SPA and keep breaking each other. How should we structure the codebase?",
+    "Should we move to micro-frontends? Our app has 40 routes and two teams.",
+    "Decide which routes in our app should be static, server-rendered, or client-rendered.",
+    "Our features import each other's private components everywhere. Propose feature boundaries and rules.",
+    "Plan the migration from our AngularJS app to React without a big-bang rewrite.",
+    "Where should the shared design-system components live versus feature-specific UI?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Fix this useEffect that fetches data twice and causes a stale closure.",
+      "better_skill": "react"
+    },
+    {
+      "prompt": "Our App Router layout is marked 'use client' and the bundle is huge; fix the server/client boundaries.",
+      "better_skill": "nextjs"
+    },
+    {
+      "prompt": "Decide whether the cart should live in URL state, a Zustand store, or React Query cache.",
+      "better_skill": "state-management"
+    },
+    {
+      "prompt": "Reduce our JavaScript bundle so the home page loads under 2.5s LCP on 4G.",
+      "better_skill": "frontend-performance"
+    },
+    {
+      "prompt": "Split our backend monolith into modules with enforced dependency direction.",
+      "better_skill": "modular-design"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Our VP read about micro-frontends and wants us to split our e-commerce SPA (one team of 6, one deploy pipeline) into five micro-frontends. Give a recommendation.",
+      "expectations": [
+        "does not recommend micro-frontends solely because they are an industry pattern",
+        "evaluates real requirements such as autonomous teams, independent release needs, and runtime isolation against the current single-team setup",
+        "accounts for costs like duplicate dependencies, version skew, shared auth and state, and accessibility consistency",
+        "suggests build-time packages or a modular monolith with enforceable feature boundaries if independent deployment is not needed",
+        "preserves a coherent user experience and proposes reversible, incremental migration steps"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "skill": "react",
+  "should_trigger": [
+    "This useEffect runs in an infinite loop. Why?",
+    "Write a React component for an editable todo list with add, edit, and reorder.",
+    "My list items lose their input values when I reorder them.",
+    "Should I wrap all these callbacks in useCallback to make it faster?",
+    "Refactor this class component to hooks.",
+    "The child component doesn't update when the prop changes because I copied it into useState."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Should our server data live in TanStack Query or a global Redux store, and what about URL filters?",
+      "better_skill": "state-management"
+    },
+    {
+      "prompt": "Set up caching and revalidation for our App Router data fetching.",
+      "better_skill": "nextjs"
+    },
+    {
+      "prompt": "Build the same todo list screen for our iOS and Android app.",
+      "better_skill": "react-native"
+    },
+    {
+      "prompt": "Restructure our React codebase into feature modules owned by different teams.",
+      "better_skill": "frontend-architecture"
+    },
+    {
+      "prompt": "Fix the TypeScript generics on our custom useFetch hook's return type.",
+      "better_skill": "typescript"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Here's a component: it keeps `fullName` in state and sets it in a useEffect whenever `firstName` or `lastName` change; it renders `items.map((item, i) => <Row key={i} ... />)` for a sortable list; and there's an `// eslint-disable-next-line react-hooks/exhaustive-deps` on another effect. Clean it up.",
+      "expectations": [
+        "computes fullName during render instead of storing derived state via an effect",
+        "replaces index keys with stable item identifiers for the reorderable list",
+        "removes the exhaustive-deps suppression by changing the code so every reactive dependency is included",
+        "does not add memo, useMemo, or useCallback by default or claim performance gains without profiling",
+        "ensures effects that remain have symmetric cleanup",
+        "runs or recommends lint, type checks, and tests, and states which were run"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "skill": "frontend-performance",
+  "should_trigger": [
+    "Our product page LCP is 4s on mobile. Figure out why and fix it.",
+    "Typing in the search box is laggy on older phones. Improve responsiveness.",
+    "The layout jumps around when ads and images load. How do we fix the CLS?",
+    "Our JS bundle is 1.8MB. What should we cut or split?",
+    "Rendering a table with 20,000 rows freezes the browser tab.",
+    "Lighthouse says our score is 45. Make the site faster."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "This backend endpoint does N+1 queries when listing orders; fix it.",
+      "better_skill": "query-performance"
+    },
+    {
+      "prompt": "Plan capacity for our API to handle a 10x traffic spike.",
+      "better_skill": "scalability"
+    },
+    {
+      "prompt": "This React component re-renders because its state is copied from props; fix the state ownership.",
+      "better_skill": "react"
+    },
+    {
+      "prompt": "Improve our pages' crawlability and indexation for Google.",
+      "better_skill": "seo"
+    },
+    {
+      "prompt": "Restructure our SPA's routes and feature boundaries for three teams.",
+      "better_skill": "frontend-architecture"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Make our homepage load faster. I think we should lazy-load all images, add useMemo everywhere, and prefetch every link on the page.",
+      "expectations": [
+        "asks for or establishes a baseline with a defined metric, percentile, and device/network conditions before changing code",
+        "warns against lazy-loading the likely LCP or above-the-fold image without evidence",
+        "does not add memoization or broad prefetching before locating the actual cost",
+        "distinguishes field data from lab measurements such as Lighthouse",
+        "does not claim an improvement from a source diff or a single noisy run; compares before and after under the same conditions",
+        "verifies against a production build rather than development mode"
+      ]
+    }
+  ]
+}

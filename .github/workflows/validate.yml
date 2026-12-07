@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate skills and repository structure
+    name: Validate skills, evals, and routing
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -26,3 +26,6 @@ jobs:
       - name: Run repository validation
         run: bash scripts/validate-skills.sh
 
+
+      - name: Run routing eval (lexical proxy; floor set below the recorded baseline)
+        run: python3 scripts/eval_routing.py --min-top3 70 --max-false-top1 10

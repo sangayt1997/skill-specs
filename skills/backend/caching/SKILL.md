@@ -1,6 +1,6 @@
 ---
 name: caching
-description: Design, implement, diagnose, or review caches with explicit keys, freshness, invalidation, consistency, capacity, stampede protection, security, and failure behavior. Apply when reusing computed or fetched data can improve latency, cost, or availability; measure reuse and origin impact before adding a cache.
+description: Design, implement, diagnose, or review application data caches - in-process, Redis or Memcached, CDN and HTTP Cache-Control - with explicit keys, TTL and freshness, invalidation, stampede protection, tenant isolation, capacity, and outage behavior. Use for stale-cache bugs, cache stampedes, choosing cache placement, or adding a cache to cut latency or origin load; measure first. Not for slow-query diagnosis (use `query-performance`), frontend state caches (use `state-management`), or CI and Docker build caches (use `ci-cd`, `docker`).
 ---
 
 # Caching
@@ -22,7 +22,7 @@ Caching changes system behavior under hit, miss, stale, eviction, invalidation, 
 
 Do not add or widen caching when the data's correctness semantics are unknown. Prefer eliminating waste or optimizing the authority when reuse is low.
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** identify the source of truth and make cache entries reconstructable or safely discardable.
 - **MUST** include every input affecting value, authorization, tenant, locale, representation, and version in the key or isolation boundary.
@@ -31,7 +31,8 @@ Do not add or widen caching when the data's correctness semantics are unknown. P
 - **MUST** protect sensitive cached data in transit, at rest, in memory, and from cross-principal reuse according to its classification.
 - **MUST NOT** use cached authorization, account status, inventory, money, or other critical state beyond its documented security/correctness window.
 - **MUST NOT** make a cache the only copy of durable data.
-- **MUST NOT** flush a shared production cache broadly without impact analysis and authorization.
+- **MUST NOT** flush, reconfigure, or load-test a shared or production cache without impact analysis and explicit user authorization for that specific cache.
+- **MUST NOT** dump raw cache keys or values containing credentials, tokens, or personal data into output or logs.
 - **SHOULD** coalesce concurrent misses and jitter expiration where synchronized refill can overload the origin.
 - **SHOULD** make bypass and degradation observable and reversible.
 
@@ -256,7 +257,7 @@ Measure by cache, operation, tenant class, and key class without unbounded label
 
 A ratio alone hides volume. Report counts and origin impact. Sample safe key fingerprints rather than raw sensitive keys.
 
-## Testing and Rollout
+## Testing, Rollout, and Verification
 
 Test:
 
@@ -272,7 +273,7 @@ Test:
 
 Roll out behind an observable control when risk warrants it. Compare correctness and latency against uncached results through safe sampling. Ramp traffic gradually, especially after cache version changes or flushes.
 
-## Decision Output
+## Report
 
 ```text
 Cache decision:
@@ -286,4 +287,4 @@ Cache decision:
 - Measurements, tests, and rollout/disable plan:
 ```
 
-Do not claim the cache improves availability or scale until cold, failed, and recovery modes demonstrate that the origin and service remain protected.
+In measurements and tests, separate checks actually run (with results) from checks not run or only recommended; never claim verification that was not performed. Do not claim the cache improves availability or scale until cold, failed, and recovery modes demonstrate that the origin and service remain protected.

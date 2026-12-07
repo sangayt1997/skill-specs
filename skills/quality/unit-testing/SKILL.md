@@ -1,6 +1,6 @@
 ---
 name: unit-testing
-description: Create, improve, or review fast deterministic unit tests for meaningful behavior within a narrow module or component boundary. Apply when logic can be exercised without real network, database, process, or browser integration; avoid coupling tests to private implementation details.
+description: Create, improve, or review fast, deterministic unit tests for meaningful behavior within a narrow module or component boundary, avoiding coupling to private implementation details. Use when writing or fixing Jest, Vitest, pytest, JUnit, or similar tests for functions, classes, or components, covering edge cases, using fakes or mocks, or controlling time and randomness. Not for real database, broker, or HTTP wiring (use `integration-testing`), user journeys (use `e2e-testing`), or test strategy (use `testing`).
 ---
 
 # Unit Testing
@@ -48,8 +48,15 @@ Snapshot tests are suitable only when the reviewed representation is the contrac
 
 Tests must pass alone, in any order, and in parallel. Restore any process state changed by the test. Do not share mutable fixtures. Avoid arbitrary waits; drive completion through the abstraction's synchronization point.
 
-Refactor tests when production behavior remains constant, and confirm mutation or fault injection is caught where the risk justifies it. Delete duplicate tests that provide no new confidence.
+Refactor tests when production behavior remains constant. Delete duplicate tests that provide no new confidence. For diagnosing an unexpected failure in code under test, use `debugging`.
+
+## Verification
+
+- Run the focused test file, then the module's suite, with the project's runner; confirm new tests pass.
+- Prove each new test can fail for the right reason: temporarily break the behavior it covers (flip a condition, return a wrong value, remove a guard), confirm the test fails with a clear message, then revert. Use a mutation-testing tool if the project already has one.
+- Run the tests in random order and in parallel (for example Jest/Vitest default parallelism, `pytest -p randomly` or `pytest-xdist` if installed) and repeat a few times to catch shared state or timing dependence.
+- Run the project's type checker and linter on the test files.
 
 ## Completion report
 
-Report the behaviors and edge cases covered, doubles and controlled nondeterminism, focused and broader commands run, outcomes, known gaps requiring a different test layer, and any production design seam introduced.
+Report the behaviors and edge cases covered, doubles and controlled nondeterminism, focused and broader commands run, outcomes, known gaps requiring a different test layer, and any production design seam introduced. Separate commands actually run (with results) from checks not run or only recommended, and say why; never claim a test passes, fails for the right reason, or is stable unless you ran it.

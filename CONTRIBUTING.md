@@ -17,7 +17,7 @@ Small corrections and focused improvements may go directly to a pull request.
 1. Fork the repository and create a branch from the latest `main`.
 2. Use a descriptive branch name such as `skill/caching`, `docs/authoring`, or `fix/validation`.
 3. Make one focused change and update related documentation.
-4. Run `bash scripts/validate-skills.sh`.
+4. Run `bash scripts/validate-skills.sh` and `python3 scripts/eval_routing.py`.
 5. Review the complete diff for unrelated changes.
 6. Open a pull request and complete the pull-request template.
 
@@ -25,17 +25,22 @@ Write clear commit messages that explain the change. Maintainers may squash comm
 
 ## Adding or Updating a Skill
 
-- Put a skill at `skills/<category>/<skill-name>/SKILL.md`.
-- Use a lowercase, kebab-case directory matching the YAML `name` exactly.
-- Choose the most appropriate existing category. Propose new categories before creating them.
-- Start from [`templates/skill/SKILL.md`](templates/skill/SKILL.md).
-- Follow the [skill specification](specs/skill-specification.md), [authoring standard](specs/skill-authoring-standard.md), [naming conventions](specs/naming-conventions.md), and [quality standard](specs/quality-standard.md).
-- Keep guidance technology-independent unless the skill intentionally targets a framework or vendor.
-- Avoid duplicate or ambiguously overlapping responsibilities.
-- Keep the complete skill in its single `SKILL.md`; do not add companion files or nested directories to a skill directory.
-- Record material external research in the centralized [research references](docs/research-references.md), preferring standards, primary research, and official documentation.
+The [skill authoring guide](docs/skill-authoring-guide.md) is the normative standard; its section 8 is the full checklist. In short:
 
-A planned placeholder must be clearly marked `**Status:** Planned`. A production-ready skill must contain actionable guidance and satisfy the complete quality checklist; removing `Planned` status is a substantive change requiring maintainer review.
+- Put a skill at `skills/<category>/<skill-name>/SKILL.md`, with the directory matching the YAML `name`. Propose new categories before creating them.
+- Start from [`templates/skill/SKILL.md`](templates/skill/SKILL.md). Use only `name` and `description` frontmatter; end the description with `Not for … (use other-skill)` boundaries.
+- Keep `SKILL.md` under 500 lines. Optional `references/`, `assets/`, or `scripts/` are allowed only when linked from `SKILL.md`.
+- Add `tests/evals/<skill-name>.json` with trigger prompts, near-misses, and at least one scenario ([evaluation](docs/evaluation.md)).
+- Update `README.md`, regenerate the catalog and marketplace, and record material sources in [research references](docs/research-references.md).
+- Write original text; follow [attributions](docs/attributions.md) before using any third-party material.
+
+Run before opening a pull request:
+
+```bash
+python3 scripts/build_marketplace.py && python3 scripts/build_catalog.py
+bash scripts/validate-skills.sh
+python3 scripts/eval_routing.py --verbose
+```
 
 ## Pull-Request Expectations
 

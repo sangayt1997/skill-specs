@@ -1,6 +1,6 @@
 ---
 name: distributed-systems
-description: Design and evaluate correctness across processes, services, nodes, regions, and asynchronous workflows under partial failure. Apply when communication, replication, partitioning, consistency, messaging, coordination, or distributed state affects behavior; do not distribute a simpler local design without evidence.
+description: Design and evaluate correctness across processes, services, nodes, and regions under partial failure: idempotency, duplicate or redelivered messages, outbox and sagas, consistency models, replication lag, partitioning, leader election, clocks and ordering, and exactly-once claims. Use when network boundaries, messaging, or distributed state affect behavior. Not for capacity and bottlenecks (use `scalability`), in-process races (use `concurrency`), or splitting a codebase into modules (use `modular-design`).
 ---
 
 # Distributed Systems
@@ -24,12 +24,14 @@ For each distributed capability:
 
 Document assumptions that cannot be verified. An unstated assumption about network reliability, clocks, ordering, or duplicate delivery is a latent correctness defect.
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** identify the system of record and the component that owns each business invariant.
 - **MUST** assume remote calls can fail before, during, or after the remote effect, leaving completion unknown.
 - **MUST** make duplicate, delayed, reordered, stale, and concurrently processed work safe wherever the transport can produce it.
 - **MUST** preserve authorization, tenant isolation, data integrity, and auditability during retries, failover, replay, compensation, and disaster recovery.
+- **MUST** get explicit user authorization naming the target environment before fault injection, failover, resharding, replay, consumer pause, backup restore, or any other action against shared or production systems.
+- **MUST NOT** print, log, or commit credentials, tokens, or sensitive message payloads while diagnosing or testing.
 - **MUST NOT** claim exactly-once effects solely because a broker, protocol, or framework advertises exactly-once delivery.
 - **MUST NOT** use wall-clock time alone for causality, uniqueness, ordering, or lease safety unless bounded clock uncertainty is part of the proven design.
 - **MUST NOT** add consensus, distributed locks, multi-region writes, event sourcing, sagas, or microservices without requirements that justify their failure and operational costs.
@@ -234,22 +236,11 @@ Failover and degraded modes must not bypass authorization, validation, or tenant
 
 ## Observability and Operations
 
-Provide a correlation model spanning requests, messages, retries, workflow steps, and durable state transitions. Use stable identifiers with bounded telemetry cardinality.
+Correlate requests, messages, retries, workflow steps, and state transitions with stable, bounded identifiers; measure retry amplification, replica lag, consumer lag, duplicates, skew, and stuck workflows; never log secrets or sensitive payloads. Read [references/observability.md](references/observability.md) when defining telemetry or operational controls (pause, drain, quarantine, reconcile).
 
-Measure user outcomes and distributed mechanics:
+## Verification
 
-- availability, latency distributions, throughput, and correctness indicators;
-- dependency errors, deadlines, cancellations, retries, and retry amplification;
-- replica lag, quorum health, leader or membership changes, and repair backlog;
-- queue age, consumer lag, duplicate rate, dead letters, and replay progress;
-- partition load, skew, rebalancing, and hottest keys; and
-- workflow age, stuck states, compensation, and reconciliation backlog.
-
-Logs must distinguish expected rejections from system failures and avoid secrets or sensitive payloads. Traces are sampled evidence, not a correctness mechanism. Provide operational controls to pause consumers, drain traffic, quarantine messages, limit retries, and reconcile state safely.
-
-## Validation
-
-Validate invariants under histories, not only individual responses.
+Verify invariants under histories, not only individual responses. Run destructive scenarios only in isolated environments or with the authorization required by the guardrails.
 
 1. Test concurrent operations, duplicates, reordering, stale reads, lost acknowledgements, and ambiguous timeouts.
 2. Inject process crashes before and after each durable boundary.
@@ -262,7 +253,7 @@ Validate invariants under histories, not only individual responses.
 
 Use deterministic simulation, model checking, or state-machine/property testing for coordination logic when practical. Do not claim a distributed guarantee from a happy-path integration test.
 
-## Decision Record
+## Report
 
 For material designs, report:
 
@@ -279,4 +270,4 @@ Distributed decision:
 - Trade-offs and unresolved risks:
 ```
 
-Name the scope of every guarantee. Prefer “per-account ordered while a quorum is available” over unqualified claims such as “consistent,” “highly available,” or “exactly once.”
+In the evidence line, separate checks actually run (with results) from checks not run or only recommended; never claim a guarantee was verified when it was not tested. Name the scope of every guarantee. Prefer “per-account ordered while a quorum is available” over unqualified claims such as “consistent,” “highly available,” or “exactly once.”

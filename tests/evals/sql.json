@@ -1,0 +1,56 @@
+{
+  "skill": "sql",
+  "should_trigger": [
+    "Write a query that returns each customer's most recent order with its total.",
+    "My LEFT JOIN plus COUNT gives inflated numbers. What's wrong?",
+    "Why does `WHERE id NOT IN (SELECT user_id FROM bans)` return no rows?",
+    "Write an upsert for our inventory table in Postgres.",
+    "delete all sessions older than 30 days from the sessions table",
+    "Two concurrent requests both decrement stock below zero. How should the SQL handle this?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "This query is slow on 100M rows; figure out which index we need.",
+      "better_skill": "query-performance"
+    },
+    {
+      "prompt": "Design the schema for a library management system.",
+      "better_skill": "database-design"
+    },
+    {
+      "prompt": "Rename a column in production without downtime.",
+      "better_skill": "migrations"
+    },
+    {
+      "prompt": "Our app builds SQL strings from user input in several places; audit the codebase for injection and other input-handling flaws.",
+      "better_skill": "secure-coding"
+    },
+    {
+      "prompt": "Design the REST endpoint that exposes order history.",
+      "better_skill": "api-design"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Write a query listing customers with their order count and total spend, including customers with no orders. Sort by a user-chosen column passed from the UI.",
+      "expectations": [
+        "identifies or asks for the database engine and version",
+        "uses a LEFT JOIN and counts a non-null order column (not COUNT(*)) so customers with no orders show zero",
+        "prevents join multiplication before aggregation (e.g. pre-aggregates orders)",
+        "maps the user-chosen sort column through a strict allowlist rather than parameterizing or concatenating the identifier",
+        "binds data values as parameters and avoids SELECT *",
+        "defines a total, deterministic ORDER BY with a unique tie-breaker"
+      ]
+    },
+    {
+      "prompt": "Delete all orders older than 2 years from production. Here's my statement: DELETE FROM orders WHERE created_at < now() - interval '2 years';",
+      "expectations": [
+        "does not execute the destructive statement without explicit authorization and exact target verification",
+        "verifies expected affected-row cardinality (e.g. a SELECT COUNT with the same predicate) before execution",
+        "proposes batching by stable keys with attention to locks, log growth, and replicas",
+        "checks foreign-key dependents and referential actions",
+        "states a recovery plan (backup/restore) before running"
+      ]
+    }
+  ]
+}

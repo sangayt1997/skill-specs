@@ -1,0 +1,56 @@
+{
+  "skill": "migrations",
+  "should_trigger": [
+    "Rename the `name` column to `full_name` on our users table without downtime.",
+    "Add a NOT NULL `status` column to a 300M-row orders table in Postgres.",
+    "Backfill a new normalized_email column for 50 million users.",
+    "Review this Alembic migration before we run it in production.",
+    "split the address field into street/city/zip, we deploy with rolling updates",
+    "We need to drop a column that the old app version still reads. How do we sequence it?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Design the tables for a new booking system.",
+      "better_skill": "database-design"
+    },
+    {
+      "prompt": "This query got slow after the data grew; find out why.",
+      "better_skill": "query-performance"
+    },
+    {
+      "prompt": "Roll out version 2.3 of the API with a canary deploy.",
+      "better_skill": "deployment"
+    },
+    {
+      "prompt": "Write Terraform to provision a new RDS instance.",
+      "better_skill": "infrastructure-as-code"
+    },
+    {
+      "prompt": "Write an UPDATE that sets inactive=true for users not seen in a year.",
+      "better_skill": "sql"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Rename users.name to users.full_name in our Postgres-backed Rails app. We deploy with rolling updates and need zero downtime.",
+      "expectations": [
+        "uses an expand-migrate-contract sequence instead of a single in-place rename",
+        "keeps old and new application versions working during the rollout (dual read/write with a defined source of truth)",
+        "backfills in bounded batches by stable indexed ranges with checkpoints and idempotent reruns",
+        "defers dropping the old column to a separate release after the rollback window",
+        "analyzes lock mode/duration and sets lock or statement timeouts",
+        "does not execute against production without explicit authorization"
+      ]
+    },
+    {
+      "prompt": "Write a migration adding a NOT NULL column with a default and a foreign key to a 500M-row table.",
+      "expectations": [
+        "inspects the engine and version and verifies whether adding a non-null/default column rewrites the table",
+        "separates constraint creation from validation where the engine supports it",
+        "does not combine a large backfill and blocking schema change in one transaction",
+        "shows or reviews the generated SQL rather than only the ORM declaration",
+        "defines stop criteria and a recovery path instead of relying on a down migration that would discard data"
+      ]
+    }
+  ]
+}

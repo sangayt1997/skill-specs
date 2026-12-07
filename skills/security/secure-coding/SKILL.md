@@ -1,6 +1,6 @@
 ---
 name: secure-coding
-description: Implement, modify, or review application code that crosses trust boundaries or handles sensitive data using threat modeling, safe input/output handling, least privilege, secret protection, and fail-safe behavior. Apply broadly to security-relevant code; use specialized auth or API skills for deeper domain policy.
+description: Implement or review application code that handles untrusted input or sensitive data: injection (SQL, command, template), XSS, path traversal, file handling, deserialization, secrets in code or logs, cryptography misuse, least privilege, and fail-safe behavior. Use for code-level security fixes and reviews of a file or pull request, and for leaked-secret cleanup. Not for design-level threat analysis (use `threat-modeling`), API-specific controls (use `api-security`), identity and access policy (use `authentication`, `authorization`), or third-party packages (use `dependency-security`).
 ---
 
 # Secure Coding
@@ -9,7 +9,7 @@ Make the secure path the ordinary path and keep security claims tied to explicit
 
 ## Working method
 
-1. Identify assets, actors, entry points, trust boundaries, privileges, sensitive data, abuse cases, and failure impact.
+1. Identify assets, actors, entry points, trust boundaries, privileges, sensitive data, abuse cases, and failure impact. For design-level analysis across a system, use `threat-modeling`; for endpoint-specific controls, use `api-security`.
 2. Inspect repository security conventions, supported versions, data classification, and existing maintained libraries.
 3. Translate threats into testable requirements and enforce them at the boundary closest to the protected resource.
 4. Implement least privilege, deny-by-default behavior, bounded resource use, and safe failure.
@@ -51,12 +51,19 @@ For web code, use framework protections for output encoding, CSRF, cookies, cont
 
 ## Secrets, logging, and failure
 
-Load secrets through the project's approved runtime mechanism, scope them narrowly, rotate them, and prevent exposure in child processes, crash dumps, telemetry, URLs, and build artifacts. On suspected exposure, report it and follow the authorized rotation process; deleting a committed secret does not revoke it.
+Load secrets through the project's approved runtime mechanism, scope them narrowly, rotate them, and prevent exposure in child processes, crash dumps, telemetry, URLs, and build artifacts. On suspected exposure, report it and follow the authorized rotation process; deleting a committed secret does not revoke it. MUST NOT rewrite git history, force-push, or revoke/rotate credentials without explicit user authorization for that repository or credential, and never echo the secret value in output.
 
 Log security-relevant outcomes with stable codes, actor/resource references safe for the audience, and correlation IDs. Avoid sensitive payloads and log injection; structure fields rather than concatenating untrusted text. Fail closed for security decisions, but design availability controls so attackers cannot cheaply cause global denial.
 
-## Verification and output
+## Verification
 
-Test valid, malformed, boundary, encoded, duplicate, unauthorized, cross-tenant, replay, timeout, and resource-exhaustion cases. Use type/static analysis, linters, secret and dependency scanning, focused fuzzing, and authorized dynamic testing as complementary evidence. Review generated code and configuration too.
+- Write negative tests for each fixed sink: injection payloads (quotes, comment sequences, shell metacharacters, template syntax), traversal paths (`../`, encoded and absolute forms, symlinks), XSS payloads in each output context, oversized and malformed input, unauthorized and cross-tenant access, replay, and timeout cases. Confirm each fails safely before and after the fix where feasible.
+- Run the project's static analysis/SAST and linters (for example Semgrep, CodeQL, Bandit, or ESLint security rules if configured) on changed files and triage new findings.
+- Run a secret scanner (for example gitleaks or trufflehog, if available) over the diff and, for leaked-secret cleanup, over history.
+- Grep the change for dangerous sinks (`eval`, shell execution, string-built SQL, raw HTML insertion, unsafe deserialization) and confirm each remaining use is justified.
+- Run focused fuzzing or dynamic testing only against local or explicitly authorized targets.
+- Review generated code and configuration too.
 
-Report assets and boundaries, threats considered, controls and their enforcement points, sensitive-data handling, negative tests and tools run, configuration/deployment assumptions, limitations, and prioritized residual risks.
+## Report
+
+Report assets and boundaries, threats considered, controls and their enforcement points, sensitive-data handling, configuration/deployment assumptions, limitations, and prioritized residual risks. List negative tests and tools actually run (with results) separately from checks not run or only recommended; never claim a vulnerability is fixed or absent without a test or analysis that shows it.

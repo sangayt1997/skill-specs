@@ -1,6 +1,6 @@
 ---
 name: scalability
-description: Design and evaluate systems that preserve required service levels as traffic, data, tenants, geography, and workload cost grow. Apply when capacity, bottlenecks, partitioning, load distribution, elasticity, overload, or growth limits affect a design; do not add distributed complexity before measuring the simpler system.
+description: Design and evaluate systems that preserve service levels as traffic, data, tenants, and workload grow: capacity planning, bottleneck analysis, partitioning and sharding, load distribution, autoscaling, overload protection, backpressure, and noisy neighbors. Use when growth limits or load spikes affect a design; measure the simpler system before distributing it. Not for code-level complexity (use `algorithmic-efficiency`), individual slow queries (use `query-performance`), or cache design (use `caching`).
 ---
 
 # Scalability
@@ -20,7 +20,7 @@ Make growth behavior explicit, measurable, and safe. A scalable design sustains 
 
 Prefer a measured vertical or local optimization when it meets the planning horizon with acceptable headroom. Add partitioning, asynchronous processing, replication, or services only when their operational and correctness costs are justified.
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** state the workload model and success criteria before claiming a design scales.
 - **MUST** preserve correctness, security, isolation, durability, and SLO priorities while scaling.
@@ -30,6 +30,7 @@ Prefer a measured vertical or local optimization when it meets the planning hori
 - **MUST NOT** claim linear scaling without measurements across representative scale points and skew.
 - **MUST NOT** use caching, queues, replicas, or autoscaling as substitutes for understanding the bottleneck.
 - **MUST NOT** make partition count, worker count, retry rate, queue depth, or retained data unbounded.
+- **MUST** get explicit user authorization naming the target environment before load, stress, soak, or failover tests, or changes to autoscaling, quotas, or capacity, against shared or production systems.
 - **SHOULD** keep operational complexity proportional to demonstrated growth and reliability needs.
 - **SHOULD** fail predictably through admission control, prioritization, or graceful degradation before uncontrolled saturation.
 
@@ -143,7 +144,7 @@ If writes require one leader or conflict-resolution domain, model its capacity d
 
 ## Caching
 
-Use caching only when reuse is measured and freshness semantics are explicit. Define the key and tenant/security scope, source of truth, TTL and invalidation, eviction bounds, miss and fill behavior, and protection against stampedes, hot keys, and synchronized expiry.
+Use caching only when reuse is measured and freshness semantics are explicit; for cache design detail (use `caching`). Define the key and tenant/security scope, source of truth, TTL and invalidation, eviction bounds, miss and fill behavior, and protection against stampedes, hot keys, and synchronized expiry.
 
 Measure hit ratio by operation and cost. A high ratio can hide an origin that collapses on cold start, failover, or cache loss. Test the origin at expected misses and during widespread eviction. Do not cache authorization decisions or sensitive data without correct identity scope, revocation, encryption, and retention.
 
@@ -228,7 +229,13 @@ Track cost per useful operation, tenant, or data unit where feasible. Include id
 
 A design requiring manual intervention proportional to customers, partitions, or nodes does not scale operationally. Automate repeatable provisioning, placement, repair, and verification with safe limits and human override.
 
-## Validation
+## Observability and Capacity Operations
+
+Provide dashboards and alerts for SLO indicators, offered/admitted/completed/retried/rejected load, saturation by tier and tenant, queue age and drain time, autoscaling decisions and bounds, data growth and time to limit, and unit-cost or forecast divergence.
+
+Assign capacity owners, review cadence, forecast inputs, provisioning lead time, and escalation thresholds. Revalidate before launches, migrations, major features, pricing changes, or traffic shifts.
+
+## Verification
 
 Use production-representative data shape, request mix, dependency behavior, and topology. Run as applicable:
 
@@ -244,13 +251,7 @@ Use production-representative data shape, request mix, dependency behavior, and 
 
 Measure offered versus completed work, percentile latency, saturation, errors, shedding, backlog age, correctness, and cost. Declare environment, dataset, duration, warm-up, client limits, uncertainty, and production differences. Do not extrapolate from an optimized happy path.
 
-## Observability and Capacity Operations
-
-Provide dashboards and alerts for SLO indicators, offered/admitted/completed/retried/rejected load, saturation by tier and tenant, queue age and drain time, autoscaling decisions and bounds, data growth and time to limit, and unit-cost or forecast divergence.
-
-Assign capacity owners, review cadence, forecast inputs, provisioning lead time, and escalation thresholds. Revalidate before launches, migrations, major features, pricing changes, or traffic shifts.
-
-## Decision Output
+## Report
 
 ```text
 Scalability decision:
@@ -266,4 +267,4 @@ Scalability decision:
 - Cost, operational impact, and next bottleneck:
 ```
 
-State what range has been demonstrated and what remains an estimate. “Horizontally scalable” and “cloud native” are not evidence.
+In validation results, separate tests actually run (with environment and numbers) from tests not run or only recommended; never report a capacity figure as measured when it was estimated. State what range has been demonstrated and what remains an estimate. “Horizontally scalable” and “cloud native” are not evidence.

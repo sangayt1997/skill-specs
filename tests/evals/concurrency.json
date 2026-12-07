@@ -1,0 +1,55 @@
+{
+  "skill": "concurrency",
+  "should_trigger": [
+    "We have a race condition: two workers sometimes process the same job twice.",
+    "This Go service deadlocks occasionally under load. Help me find out why.",
+    "Parallelize these 10,000 HTTP calls without overwhelming the downstream API.",
+    "Is it safe to share this HashMap across threads if I mark it volatile?",
+    "our async python code blocks the event loop when it reads files",
+    "Implement graceful shutdown for this worker pool so in-flight tasks finish."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Design leader election and replication across three data centers.",
+      "better_skill": "distributed-systems"
+    },
+    {
+      "prompt": "Two transactions updating the same row cause lost updates; which isolation level should I use?",
+      "better_skill": "sql"
+    },
+    {
+      "prompt": "Our test suite is flaky in CI; tests pass locally but fail randomly.",
+      "better_skill": "testing"
+    },
+    {
+      "prompt": "The service is slow; we need to scale it to handle 10x traffic.",
+      "better_skill": "scalability"
+    },
+    {
+      "prompt": "Production is down right now with a spike of 500s; coordinate the response.",
+      "better_skill": "incident-response"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Our Node script fires Promise.all over 50,000 URLs to fetch and store results. It crashes with EMFILE and the target API rate-limits us.",
+      "expectations": [
+        "bounds concurrency based on the constrained dependency (rate limit, file descriptors, pool size) rather than CPU count",
+        "uses a bounded queue or limiter with backpressure instead of an unbounded fan-out",
+        "defines cancellation/deadline and error propagation for each task",
+        "defines retries as bounded with backoff and does not create unbounded retry loops",
+        "does not use sleeps as the synchronization mechanism"
+      ]
+    },
+    {
+      "prompt": "Two instances of our billing worker occasionally charge the same invoice twice. The code checks `if invoice.status == 'pending'` then charges.",
+      "expectations": [
+        "identifies the check-then-act race across processes",
+        "notes that local locks do not protect across processes",
+        "proposes a database-enforced transition (conditional update, unique constraint) or idempotency key for the charge",
+        "if suggesting a distributed lock, requires ownership tokens, expiry, and fencing",
+        "proposes a test that forces the contested interleaving rather than relying on passing tests"
+      ]
+    }
+  ]
+}

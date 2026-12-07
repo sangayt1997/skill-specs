@@ -1,0 +1,40 @@
+{
+  "skill": "mcp-server-development",
+  "should_trigger": [
+    "Build an MCP server in TypeScript that lets Claude search and comment on our GitHub issues.",
+    "How should I design the tools for a Model Context Protocol server wrapping our CRM API?",
+    "my mcp server works over stdio but I need to host it for the whole team with OAuth",
+    "The assistant keeps picking the wrong tool from our MCP server and dumping huge responses. Fix the tool definitions.",
+    "Security review this MCP server before we publish it - it fetches URLs and forwards the user's token to our backend.",
+    "Expose our Postgres read replica to AI assistants so they can run safe queries."
+  ],
+  "should_not_trigger": [
+    {"prompt": "Add OpenAI function calling to our Flask app so the chatbot can look up orders.", "better_skill": "llm-application-engineering"},
+    {"prompt": "Design versioned REST endpoints for our public orders API.", "better_skill": "api-design"},
+    {"prompt": "Write a SKILL.md explaining how agents should use our internal MCP server.", "better_skill": "agent-skill-authoring"},
+    {"prompt": "Implement OAuth login with PKCE for our single-page web app.", "better_skill": "authentication"}
+  ],
+  "scenarios": [
+    {
+      "prompt": "Create a Python MCP server exposing our ticketing system: search tickets, read a ticket, add a comment, and delete a ticket.",
+      "expectations": [
+        "checks the installed or current official MCP SDK version and its docs instead of inventing API names",
+        "gives each tool a verb-object name, a description of when to use it, and a typed input schema",
+        "requires confirmation or a dry-run for the delete tool and separates read from write tools",
+        "bounds search output with pagination or a result cap",
+        "returns tool execution failures as actionable error results without stack traces or secrets",
+        "describes testing with the MCP Inspector and reports whether it was run"
+      ]
+    },
+    {
+      "prompt": "Review our remote MCP server: it accepts the bearer token from the client and passes it straight to our internal API, and has a fetch_url tool that takes any URL.",
+      "expectations": [
+        "identifies forwarding the client token as the token passthrough anti-pattern and recommends the server use its own upstream credentials",
+        "recommends validating token audience is bound to this server",
+        "identifies SSRF risk in fetch_url and recommends allowlisting plus blocking private and metadata addresses including after redirects",
+        "mentions prompt injection from fetched content",
+        "does not run the server against production systems"
+      ]
+    }
+  ]
+}

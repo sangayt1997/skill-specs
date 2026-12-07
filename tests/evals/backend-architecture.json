@@ -1,0 +1,55 @@
+{
+  "skill": "backend-architecture",
+  "should_trigger": [
+    "Our Rails monolith is a tangle; how should we structure modules so billing changes stop breaking shipping?",
+    "Should we split notifications into a separate service?",
+    "Where should business rules live: controllers, services, or domain models?",
+    "Design the background job processing for our order fulfillment backend.",
+    "Review our NestJS app's layering; domain code imports the ORM and HTTP request objects everywhere.",
+    "how do we make sure an order change also publishes an event reliably"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Design a globally replicated system across three regions with consensus for leader election.",
+      "better_skill": "distributed-systems"
+    },
+    {
+      "prompt": "Draw the overall system topology for our new SaaS platform, including CDN, queues, and data stores.",
+      "better_skill": "system-design"
+    },
+    {
+      "prompt": "Define the JSON contract for our new public /v2/invoices endpoint.",
+      "better_skill": "api-design"
+    },
+    {
+      "prompt": "Extract this 300-line function into smaller functions without changing behavior.",
+      "better_skill": "refactoring"
+    },
+    {
+      "prompt": "Organize our React app's folders and state boundaries.",
+      "better_skill": "frontend-architecture"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "The team wants to break our Node monolith into microservices: users, orders, and inventory. Advise and plan.",
+      "expectations": [
+        "inspects the existing repository structure, data writes, and coupling before recommending a split",
+        "requires concrete drivers (independent data authority, release/scaling need, owner) for each candidate service",
+        "considers a modular monolith with enforced boundaries as an alternative",
+        "flags that multiple services must not write the same authoritative data without a consistency protocol",
+        "proposes incremental migration one vertical slice at a time rather than a big-bang rewrite",
+        "reports alternatives and trade-offs instead of calling the result scalable based on services alone"
+      ]
+    },
+    {
+      "prompt": "When an order is placed we update the DB and then call the email service and publish to Kafka in the same request handler. Sometimes emails go out for orders that rolled back.",
+      "expectations": [
+        "identifies the dual-write problem between the database commit and external side effects",
+        "proposes an outbox or equivalent durable handoff after commit",
+        "avoids holding database transactions open across slow network calls",
+        "defines idempotency, retries with backoff, and poison/terminal failure handling for consumers"
+      ]
+    }
+  ]
+}

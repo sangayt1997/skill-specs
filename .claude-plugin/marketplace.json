@@ -1,0 +1,186 @@
+{
+  "name": "skill-specs",
+  "owner": {
+    "name": "skill-specs contributors",
+    "url": "https://github.com/sangayt1997/skill-specs"
+  },
+  "metadata": {
+    "description": "Portable, evidence-based software engineering skills for AI coding agents.",
+    "version": "2.1.0"
+  },
+  "plugins": [
+    {
+      "name": "skill-specs-planning",
+      "description": "Requirements analysis and implementation planning.",
+      "version": "2.1.0",
+      "source": "./",
+      "strict": false,
+      "category": "planning",
+      "skills": [
+        "./skills/planning/implementation-planning",
+        "./skills/planning/requirements-analysis"
+      ]
+    },
+    {
+      "name": "skill-specs-core",
+      "description": "Cross-cutting engineering: code review, debugging, refactoring, clean code, errors, docs, git, TypeScript.",
+      "version": "2.1.0",
+      "source": "./",
+      "strict": false,
+      "category": "core",
+      "skills": [
+        "./skills/core/algorithmic-efficiency",
+        "./skills/core/clean-code",
+        "./skills/core/code-review",
+        "./skills/core/debugging",
+        "./skills/core/documentation",
+        "./skills/core/error-handling",
+        "./skills/core/git-workflow",
+        "./skills/core/refactoring",
+        "./skills/core/typescript"
+      ]
+    },
+    {
+      "name": "skill-specs-architecture",
+      "description": "System design, modular design, scalability, and distributed systems.",
+      "version": "2.1.0",
+      "source": "./",
+      "strict": false,
+      "category": "architecture",
+      "skills": [
+        "./skills/architecture/distributed-systems",
+        "./skills/architecture/modular-design",
+        "./skills/architecture/scalability",
+        "./skills/architecture/system-design"
+      ]
+    },
+    {
+      "name": "skill-specs-frontend",
+      "description": "Web frontend: React, Next.js, state, performance, accessibility, i18n, SEO, architecture.",
+      "version": "2.1.0",
+      "source": "./",
+      "strict": false,
+      "category": "frontend",
+      "skills": [
+        "./skills/frontend/accessibility",
+        "./skills/frontend/frontend-architecture",
+        "./skills/frontend/frontend-performance",
+        "./skills/frontend/internationalization",
+        "./skills/frontend/nextjs",
+        "./skills/frontend/react",
+        "./skills/frontend/seo",
+        "./skills/frontend/state-management"
+      ]
+    },
+    {
+      "name": "skill-specs-design",
+      "description": "UI/UX design engineering and anti-generic interface critique.",
+      "version": "2.1.0",
+      "source": "./",
+      "strict": false,
+      "category": "design",
+      "skills": [
+        "./skills/design/anti-ai-slop",
+        "./skills/design/ui-design"
+      ]
+    },
+    {
+      "name": "skill-specs-mobile",
+      "description": "React Native and Expo mobile development.",
+      "version": "2.1.0",
+      "source": "./",
+      "strict": false,
+      "category": "mobile",
+      "skills": [
+        "./skills/mobile/react-native"
+      ]
+    },
+    {
+      "name": "skill-specs-backend",
+      "description": "APIs, authentication, authorization, caching, concurrency, and backend architecture.",
+      "version": "2.1.0",
+      "source": "./",
+      "strict": false,
+      "category": "backend",
+      "skills": [
+        "./skills/backend/api-design",
+        "./skills/backend/authentication",
+        "./skills/backend/authorization",
+        "./skills/backend/backend-architecture",
+        "./skills/backend/caching",
+        "./skills/backend/concurrency"
+      ]
+    },
+    {
+      "name": "skill-specs-database",
+      "description": "Schema design, SQL, migrations, and query and index performance.",
+      "version": "2.1.0",
+      "source": "./",
+      "strict": false,
+      "category": "database",
+      "skills": [
+        "./skills/database/database-design",
+        "./skills/database/migrations",
+        "./skills/database/query-performance",
+        "./skills/database/sql"
+      ]
+    },
+    {
+      "name": "skill-specs-quality",
+      "description": "Testing strategy plus unit, integration, and end-to-end testing.",
+      "version": "2.1.0",
+      "source": "./",
+      "strict": false,
+      "category": "quality",
+      "skills": [
+        "./skills/quality/e2e-testing",
+        "./skills/quality/integration-testing",
+        "./skills/quality/testing",
+        "./skills/quality/unit-testing"
+      ]
+    },
+    {
+      "name": "skill-specs-security",
+      "description": "Threat modeling, secure coding, API security, and supply-chain security.",
+      "version": "2.1.0",
+      "source": "./",
+      "strict": false,
+      "category": "security",
+      "skills": [
+        "./skills/security/api-security",
+        "./skills/security/dependency-security",
+        "./skills/security/secure-coding",
+        "./skills/security/threat-modeling"
+      ]
+    },
+    {
+      "name": "skill-specs-devops",
+      "description": "CI/CD, deployment, Docker, infrastructure as code, observability, and incident response.",
+      "version": "2.1.0",
+      "source": "./",
+      "strict": false,
+      "category": "devops",
+      "skills": [
+        "./skills/devops/ci-cd",
+        "./skills/devops/deployment",
+        "./skills/devops/docker",
+        "./skills/devops/incident-response",
+        "./skills/devops/infrastructure-as-code",
+        "./skills/devops/observability"
+      ]
+    },
+    {
+      "name": "skill-specs-ai",
+      "description": "LLM application engineering, agent skill authoring, and MCP server development.",
+      "version": "2.1.0",
+      "source": "./",
+      "strict": false,
+      "category": "ai",
+      "skills": [
+        "./skills/ai/agent-skill-authoring",
+        "./skills/ai/llm-application-engineering",
+        "./skills/ai/mcp-server-development"
+      ]
+    }
+  ]
+}

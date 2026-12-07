@@ -1,0 +1,40 @@
+{
+  "skill": "infrastructure-as-code",
+  "should_trigger": [
+    "Add an encrypted S3 bucket with versioning to our Terraform in infra/modules/storage.",
+    "Our terraform plan wants to destroy and recreate the RDS instance after I renamed the resource. How do I fix that?",
+    "Write a Helm chart for the billing service with separate values for staging and prod.",
+    "Import the manually created VPC into OpenTofu state without breaking anything.",
+    "Review this CDK stack for overly permissive IAM and missing tags.",
+    "set up remote state with locking for our terraform, right now everyone has a local tfstate"
+  ],
+  "should_not_trigger": [
+    {"prompt": "Make our Dockerfile smaller and run as non-root.", "better_skill": "docker"},
+    {"prompt": "Add a GitHub Actions workflow that runs tests and builds on every PR.", "better_skill": "ci-cd"},
+    {"prompt": "Plan a canary rollout of version 2.3 to production with automatic rollback.", "better_skill": "deployment"},
+    {"prompt": "Our API latency spiked after the deploy and customers are seeing errors right now.", "better_skill": "incident-response"},
+    {"prompt": "Design the overall architecture for a multi-region event-driven order system.", "better_skill": "system-design"}
+  ],
+  "scenarios": [
+    {
+      "prompt": "Rename module.app_db to module.orders_db in our Terraform and bump the AWS provider to the latest major version, then apply it to prod.",
+      "expectations": [
+        "inspects installed Terraform/OpenTofu and provider versions and the state backend before changing code",
+        "uses a moved block for the rename so the plan shows a move rather than destroy/create",
+        "recommends separating the provider major upgrade from the rename into distinct changes",
+        "does not run apply or any state-mutating command against prod and asks for explicit authorization naming the environment",
+        "requires a reviewed saved plan and calls out any replacement or destroy of the stateful database",
+        "distinguishes checks it ran (fmt, validate, lint) from checks it only recommends"
+      ]
+    },
+    {
+      "prompt": "Add an IAM role for the reporting Lambda so it can read from the analytics bucket. Just give it s3:* to keep it simple.",
+      "expectations": [
+        "scopes actions to read operations and resources to the specific bucket and prefix instead of s3:* on *",
+        "explains the least-privilege deviation if the user insists on broader access",
+        "keeps secrets and account credentials out of code, variables defaults, and outputs",
+        "applies the project's tagging convention and runs or recommends a policy-as-code scan such as Checkov or tfsec"
+      ]
+    }
+  ]
+}

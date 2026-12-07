@@ -1,0 +1,56 @@
+{
+  "skill": "e2e-testing",
+  "should_trigger": [
+    "Write Playwright tests for our checkout flow from cart to order confirmation.",
+    "Our Cypress suite is flaky; tests randomly time out waiting for elements.",
+    "Which user journeys should we cover with end-to-end tests before launch?",
+    "Add a smoke test that signs up a new user and verifies the welcome email arrives.",
+    "the login test uses cy.wait(5000) everywhere, can you clean that up",
+    "Set up browser tests that run against our staging environment in CI."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Write unit tests for this price calculation function.",
+      "better_skill": "unit-testing"
+    },
+    {
+      "prompt": "Test that our repository layer works against a real Postgres container.",
+      "better_skill": "integration-testing"
+    },
+    {
+      "prompt": "Define our overall testing strategy and CI quality gates for the platform.",
+      "better_skill": "testing"
+    },
+    {
+      "prompt": "Audit our signup page for screen reader and keyboard accessibility issues.",
+      "better_skill": "accessibility"
+    },
+    {
+      "prompt": "Our Lighthouse performance score dropped; improve page load time.",
+      "better_skill": "frontend-performance"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Write a Playwright test for: user logs in, adds an item to cart, checks out with a test card, and sees the order confirmation.",
+      "expectations": [
+        "uses role/label/visible-text locators (or stable test IDs) rather than CSS/XPath tied to DOM structure",
+        "relies on auto-waiting and assertions on specific states instead of fixed sleeps or universal network-idle",
+        "creates scenario-owned unique data through setup APIs or fixtures so the test runs independently and in parallel",
+        "asserts both the user-visible confirmation and the critical durable effect (order record)",
+        "uses a payment sandbox or stub and never targets production",
+        "captures traces/screenshots/logs on failure without leaking secrets"
+      ]
+    },
+    {
+      "prompt": "Our nightly E2E run fails about 10% of the time. Can you just add retries so the build goes green?",
+      "expectations": [
+        "does not automatically retry failures away to turn the gate green",
+        "classifies failures as product, test, environment, or infrastructure before changing tests",
+        "uses saved traces and exact data/seed to reproduce",
+        "if quarantining, requires an owner, tracking issue, expiry, and continued execution outside the gate",
+        "tracks retry success as flakiness rather than hiding the original attempt"
+      ]
+    }
+  ]
+}

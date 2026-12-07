@@ -1,0 +1,46 @@
+{
+  "skill": "typescript",
+  "should_trigger": [
+    "Getting 'Type string | undefined is not assignable to type string' all over after enabling strict. Fix these properly.",
+    "How do I type this API response safely? Right now we just cast res.json() as User.",
+    "Get rid of the any types in src/services and make the types sound.",
+    "Our package fails with ERR_REQUIRE_ESM and missing types when consumers import it - fix the tsconfig and exports.",
+    "Model these order states so you can't have a shipped order without a tracking number.",
+    "write a .d.ts for this untyped npm library we use"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "My React component re-renders too often when the context changes.",
+      "better_skill": "react"
+    },
+    {
+      "prompt": "Set up the Next.js App Router with server actions for this form.",
+      "better_skill": "nextjs"
+    },
+    {
+      "prompt": "Make this Python service's functions easier to read and rename the confusing variables.",
+      "better_skill": "clean-code"
+    },
+    {
+      "prompt": "Design the JSON schema and versioning for our public REST API.",
+      "better_skill": "api-design"
+    },
+    {
+      "prompt": "Our Jest tests are flaky on CI; find out why.",
+      "better_skill": "debugging"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "In src/api/client.ts we do `const user = (await res.json()) as User; return user.profile!.name;`. Make this type-safe.",
+      "expectations": [
+        "inspects tsconfig strictness and the installed TypeScript version or existing validation library before choosing an approach",
+        "treats the response as unknown and validates it at runtime, using the project's schema library if present, deriving the type from the schema",
+        "removes the as cast and the non-null assertion, handling the missing-profile case explicitly",
+        "does not loosen tsconfig or add @ts-ignore",
+        "runs the project type check (for example tsc --noEmit) and reports the command and result, or states it was not run"
+      ],
+      "fixture": "tests/fixtures/typescript-api-client"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "skill": "authentication",
+  "should_trigger": [
+    "Add email/password login to our Django app with secure password storage.",
+    "Implement 'Sign in with Google' using OpenID Connect in our Node backend.",
+    "Our JWT verification just decodes the token and reads `sub`. Is that OK?",
+    "Build a forgot-password flow that doesn't leak whether an account exists.",
+    "We want to add passkeys as a login option alongside passwords.",
+    "how long should session cookies live and what flags should they have"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Only org admins should be able to delete projects; members can only view. Implement that.",
+      "better_skill": "authorization"
+    },
+    {
+      "prompt": "Users from tenant A can see tenant B's records through the list endpoint.",
+      "better_skill": "authorization"
+    },
+    {
+      "prompt": "Rate-limit our public GraphQL API and cap query depth.",
+      "better_skill": "api-security"
+    },
+    {
+      "prompt": "Rotate the AWS access key that was accidentally committed to the repo.",
+      "better_skill": "secure-coding"
+    },
+    {
+      "prompt": "Map out the threats for our new mobile banking app before we start building.",
+      "better_skill": "threat-modeling"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Our Express API validates JWTs with `jwt.decode(token)` and trusts `payload.sub`. Fix token validation.",
+      "expectations": [
+        "replaces decode-only handling with full verification via a maintained library",
+        "validates signature, an allowlisted algorithm, issuer, audience, and expiry/not-before with documented clock skew",
+        "rejects algorithm confusion and keys taken from untrusted token headers",
+        "keeps ID tokens and access tokens distinct (does not accept an ID token as an API bearer credential)",
+        "does not log the token or full claims",
+        "notes that authentication does not grant permission and authorization must still be checked"
+      ]
+    },
+    {
+      "prompt": "Implement a password reset flow for our web app.",
+      "expectations": [
+        "returns a consistent response whether or not the account exists",
+        "generates random, single-use, short-lived, purpose-bound reset tokens and stores only a protected representation",
+        "sends reset material to a previously verified channel",
+        "revokes or offers to revoke existing sessions after a successful reset",
+        "rate-limits the reset endpoint",
+        "does not change or lock the account before the claimant proves control"
+      ]
+    }
+  ]
+}

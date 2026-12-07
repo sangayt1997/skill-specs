@@ -1,6 +1,6 @@
 ---
 name: migrations
-description: Plan, implement, validate, or review production database schema and data migrations with mixed-version compatibility, bounded locking, resumable backfills, verification, and recovery. Apply when persisted data or schema must evolve across deployments; never execute against production without explicit authorization.
+description: Plan, write, validate, or review production schema and data migrations with mixed-version compatibility (expand, migrate, contract), bounded locking, resumable backfills, verification, and recovery. Use for zero-downtime renames, adding NOT NULL or constraints to large tables, backfills, dropping columns, or reviewing migration files under rolling deploys; never execute against production without explicit authorization. Not for initial schema modeling (use `database-design`), application rollout (use `deployment`), or provisioning databases (use `infrastructure-as-code`).
 ---
 
 # Migrations
@@ -18,6 +18,8 @@ Evolve persisted data without relying on an instant, perfectly ordered deploymen
 
 ## Guardrails
 
+- MUST NOT run a migration, backfill, or ad hoc DDL/DML against any non-disposable database (shared dev, staging, production, or a replica) without explicit user authorization that names the specific environment and database. Authorization for one environment or phase does not extend to others; confirm the connection target immediately before executing.
+- Never print, log, or commit database credentials or connection strings; reference them through the project's secret mechanism.
 - Never assume a DDL statement is metadata-only, transactional, online, or reversible across engines or versions.
 - Do not combine a large backfill and blocking schema change in one opaque transaction.
 - Do not drop or narrow data while any live code, rollback target, report, replica, or integration still needs it.
@@ -50,10 +52,22 @@ Adding a constraint may be separated into creation and later validation on engin
 - Quarantine and report malformed rows; do not silently coerce important data.
 - Run reconciliation until no drift remains before cutover.
 
-## Rollout, recovery, and verification
+## Rollout and recovery
 
-Specify prerequisites, exact ordering, owner, maintenance constraints, observability, pause/resume, rollback point, and post-deploy validation. Backups help only if recoverability and restore time are tested; identify point-in-time recovery and replay consequences.
+Specify prerequisites, exact ordering, owner, maintenance constraints, observability, pause/resume, rollback point, and post-deploy validation. Backups help only if recoverability and restore time are tested; identify point-in-time recovery and replay consequences. Coordinate application rollout sequencing separately (use `deployment`).
 
-Test fresh install, upgrade from every supported predecessor, partial execution, rerun, rollback-compatible application behavior, replica lag, and representative query plans. Confirm migration metadata records success only after work is actually complete.
+## Verification
 
-Report the phase plan, compatibility matrix, generated SQL, lock/rewrite analysis, data and time estimates, backfill controls, validation evidence, stop conditions, recovery path, and irreversible decisions.
+Run these against a disposable database on the same engine and version, seeded with production-shaped volume where locking or duration matters:
+
+- Render the actual SQL the framework will execute (dry-run or SQL-print mode) and review it statement by statement.
+- Apply on a fresh database and as an upgrade from every supported predecessor schema; diff the resulting schema against the expected one.
+- Kill the migration mid-run, then rerun it; confirm it resumes or no-ops without duplicated or lost rows.
+- Run the old and new application versions' test suites against the expanded schema to prove mixed-version compatibility.
+- Observe lock waits and statement duration while concurrent traffic runs (for example, via the engine's lock and activity views); confirm timeouts abort cleanly.
+- After a backfill, compare row counts, NULL counts, checksums, or invariant queries between old and new representations until drift is zero.
+- Confirm migration metadata records success only after work is actually complete.
+
+## Report
+
+Report the phase plan, compatibility matrix, generated SQL, lock/rewrite analysis, data and time estimates, backfill controls, validation evidence, stop conditions, recovery path, and irreversible decisions. State which environments the migration was actually executed in and on whose authorization. Separate checks actually run (with results) from checks not run or only recommended; never claim a rehearsal, lock analysis, or reconciliation that was not performed.

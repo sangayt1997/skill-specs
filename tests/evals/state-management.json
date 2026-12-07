@@ -1,0 +1,54 @@
+{
+  "skill": "state-management",
+  "should_trigger": [
+    "Should we use Redux, Zustand, or just React Query for our app?",
+    "The selected filters get lost when users refresh or share the link. Where should that state live?",
+    "We store the user's cart in both context and localStorage and they get out of sync.",
+    "After a mutation, the list shows stale data until reload. How should the cache be invalidated?",
+    "Is it safe to keep the JWT in localStorage in our Redux store?",
+    "Our global store has 200 fields including modal open flags. How do we slim it down?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "This useEffect has a missing dependency warning; fix the effect.",
+      "better_skill": "react"
+    },
+    {
+      "prompt": "Design the server-side cache in front of the product service with TTLs and stampede protection.",
+      "better_skill": "caching"
+    },
+    {
+      "prompt": "Design the database tables for carts and orders.",
+      "better_skill": "database-design"
+    },
+    {
+      "prompt": "Organize the codebase into feature folders with public entry points for each team.",
+      "better_skill": "frontend-architecture"
+    },
+    {
+      "prompt": "Our Next.js route shows stale data after a Server Action; set up revalidation.",
+      "better_skill": "nextjs"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "We fetch the user list with React Query, then copy it into a Zustand store so components can edit it, and also persist it to localStorage. Edits sometimes revert. Fix the design.",
+      "expectations": [
+        "identifies one authoritative owner for each fact and removes the duplicated writable copies or defines a synchronization protocol",
+        "distinguishes server data from client interaction state and form drafts",
+        "defines freshness, invalidation, and error behavior for the cached server data after mutations",
+        "validates and versions persisted state before use, or recommends dropping persistence of server data",
+        "does not claim a single source of truth while multiple writable copies remain",
+        "reports the decision using authority, lifetime, invalidation, and persistence semantics"
+      ]
+    },
+    {
+      "prompt": "Make the `isSidebarOpen` and `isTooltipVisible` flags global in our Redux store for consistency.",
+      "expectations": [
+        "does not make local UI flags global solely for consistency",
+        "places state in the narrowest owner that serves all legitimate consumers",
+        "preserves the repository's existing state solution rather than introducing a new library"
+      ]
+    }
+  ]
+}

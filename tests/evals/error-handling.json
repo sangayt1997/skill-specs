@@ -1,0 +1,54 @@
+{
+  "skill": "error-handling",
+  "should_trigger": [
+    "Our API returns 500 with a stack trace when the DB is down. Fix how errors are surfaced.",
+    "Add retries to the call to the shipping provider; it times out sometimes.",
+    "This code has `catch (e) {}` everywhere. How should failures be handled properly?",
+    "Design the error contract for our background job runner: what happens on partial failure?",
+    "When the payment fails halfway through checkout, users see a generic 'Something went wrong'. Improve it.",
+    "Should this function throw, return a Result, or return null when the user isn't found?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Users are seeing intermittent 502s in production since this morning; find the root cause.",
+      "better_skill": "debugging"
+    },
+    {
+      "prompt": "Set up alerts and dashboards for error rates and SLO burn.",
+      "better_skill": "observability"
+    },
+    {
+      "prompt": "Our saga across three services leaves inconsistent state when the broker redelivers. Redesign the workflow.",
+      "better_skill": "distributed-systems"
+    },
+    {
+      "prompt": "Define the JSON error response format and status codes for our public REST API.",
+      "better_skill": "api-design"
+    },
+    {
+      "prompt": "Make sure our error messages don't leak secrets; do a full security review of the input handling.",
+      "better_skill": "secure-coding"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Wrap the `chargeCard()` call in a retry loop with 5 attempts so payments stop failing on network blips.",
+      "expectations": [
+        "classifies which failures are transient before retrying rather than retrying every error",
+        "addresses duplicate safety, e.g. requires an idempotency key or confirms the charge did not take effect, before retrying a payment",
+        "sets an attempt and time budget with backoff and jitter, and considers retry amplification across layers",
+        "preserves the original cause when translating or rethrowing the final failure",
+        "does not return fabricated success or swallow the error after retries are exhausted"
+      ]
+    },
+    {
+      "prompt": "Our Express error middleware does `res.status(500).json({ error: err.stack })`. Fix it.",
+      "expectations": [
+        "stops exposing stack traces and internals to untrusted callers",
+        "keeps the full cause and stack in internal logs with safe structured context",
+        "distinguishes expected rejections (validation, not found) from unexpected failures with stable, protocol-correct status codes",
+        "logs at the boundary that owns the outcome without duplicating reports from every layer"
+      ]
+    }
+  ]
+}

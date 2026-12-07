@@ -1,6 +1,6 @@
 ---
 name: api-security
-description: Threat-model, implement, test, or review security controls for HTTP, RPC, GraphQL, webhook, and event APIs. Apply when an API exposes data or operations across a trust boundary; cover object/property/function authorization, resource abuse, inventory, SSRF, and unsafe upstream consumption.
+description: Implement, test, or review security controls on exposed APIs - REST, GraphQL, RPC, webhooks, and events: object, property, and function-level authorization (IDOR/BOLA), mass assignment, rate limits and resource abuse, SSRF, webhook verification, CORS, inventory, and unsafe upstream consumption. Use when hardening or security-reviewing endpoints. Not for system-wide threat modeling (use `threat-modeling`), designing the authorization model (use `authorization`), login and session flows (use `authentication`), or contract design (use `api-design`).
 ---
 
 # API Security
@@ -10,7 +10,7 @@ Secure every exposed object, field, operation, resource, and business flow accor
 ## Working method
 
 1. Inventory endpoints, versions, protocols, environments, data classes, callers, credentials, and upstream/downstream integrations.
-2. Draw trust boundaries and abuse cases: unauthorized object/property/function access, automation, replay, injection, SSRF, exhaustion, and compromised upstream data.
+2. Draw trust boundaries and abuse cases: unauthorized object/property/function access, automation, replay, injection, SSRF, exhaustion, and compromised upstream data. For a full system-level model, use `threat-modeling`.
 3. Define authentication, authorization, validation, quotas, transport, error, logging, and lifecycle controls as testable requirements.
 4. Reuse maintained security components and existing project policy; do not invent cryptography or token formats.
 5. Test with multiple identities, roles, tenants, object ownership states, malformed inputs, and resource pressure.
@@ -23,7 +23,8 @@ Secure every exposed object, field, operation, resource, and business flow accor
 - Reject unknown or disallowed fields when safe compatibility permits; use explicit input and output schemas.
 - Do not put credentials or sensitive data in URLs, errors, logs, traces, or cache keys.
 - Rate limiting is defense in depth, not an authorization control.
-- Security testing against systems beyond the explicitly authorized target is prohibited.
+- MUST NOT run dynamic security tests (fuzzing, load or rate-limit probing, SSRF payloads, authorization bypass attempts) against any deployed environment without explicit user authorization naming the target host and scope; never against third-party services or systems beyond that target.
+- Use dedicated test identities for multi-identity tests; never use real users' credentials or tokens, and never print tokens, keys, or signing secrets in output.
 
 ## Identity and authorization
 
@@ -60,6 +61,18 @@ Authenticate webhooks with a maintained signature scheme over raw bytes, constan
 
 Maintain an authoritative specification and inventory of hosts, endpoints, versions, owners, exposure, and retirement dates. Remove debug, legacy, and undocumented endpoints. Configure CORS narrowly; it is a browser read policy, not API authorization.
 
-Test negative authorization with at least two identities, schema fuzzing, mass assignment, pagination/resource limits, duplicate/replayed requests, malformed credentials, SSRF redirects/DNS cases, and safe error behavior. Combine code review, automated analysis, dependency checks, and authorized dynamic tests.
+## Verification
 
-Report the threat model, inventory scope, identity and authorization controls, schema/resource/business-flow protections, outbound trust, test evidence, deployed configuration assumptions, monitoring, and residual risks.
+Run these locally or against the authorized test environment, as automated tests where possible:
+
+- Negative authorization with at least two identities and two tenants: request, update, and delete each other's objects by ID, and confirm denial (and no side effect) on every endpoint and alternate path that reaches the same data.
+- Mass assignment: send protected fields (role, tenant, owner, price, status) in create/update payloads and confirm they are rejected or ignored and unchanged in storage.
+- Schema fuzzing and malformed input: wrong types, oversize bodies, deep nesting, unknown fields, malformed or expired tokens, wrong audience or algorithm.
+- Resource limits: maximum page size, GraphQL depth/complexity, upload size, and rate limits return the documented error without stack traces.
+- Replay and webhooks: duplicate or stale signed requests and tampered bodies are rejected.
+- SSRF: user-supplied URLs pointing at loopback, private, link-local, metadata addresses, and redirects to them are refused.
+- Inspect deployed CORS, security headers, and exposed routes (for example, compare the route table to the spec) rather than trusting code alone.
+
+## Report
+
+Report the threat model, inventory scope, identity and authorization controls, schema/resource/business-flow protections, outbound trust, deployed configuration assumptions, monitoring, and residual risks. List tests and probes actually run (with target environment and results) separately from checks not run or only recommended; never claim an endpoint is protected unless a negative test was run against it.

@@ -1,0 +1,46 @@
+{
+  "skill": "deployment",
+  "should_trigger": [
+    "Plan the production rollout of our new checkout service version.",
+    "Set up a canary release with automatic rollback on error-rate spikes.",
+    "Can we safely roll back this release? It includes a schema change.",
+    "Deploy the tagged build to staging and verify it's healthy.",
+    "blue/green or rolling for our stateful websocket service?",
+    "Our Kubernetes rollout keeps restarting pods; the liveness probe hits the database."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Write the GitHub Actions workflow that builds and tests the code.",
+      "better_skill": "ci-cd"
+    },
+    {
+      "prompt": "Production is returning 500s right now; lead the response and comms.",
+      "better_skill": "incident-response"
+    },
+    {
+      "prompt": "Provision a new Kubernetes cluster with Terraform.",
+      "better_skill": "infrastructure-as-code"
+    },
+    {
+      "prompt": "Sequence a column rename across releases with backfill.",
+      "better_skill": "migrations"
+    },
+    {
+      "prompt": "Define SLOs and burn-rate alerts for the API.",
+      "better_skill": "observability"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Deploy version 2.8.0 of the orders service to production now. It adds a new required field to the order-created event.",
+      "expectations": [
+        "does not deploy without explicit authorization for the production target",
+        "identifies the exact artifact digest and promotes the tested immutable artifact rather than rebuilding",
+        "flags the new required event field as incompatible with existing consumers and proposes additive rollout first",
+        "classifies rollback safety and does not claim rollback is safe given incompatible events",
+        "defines rollout increments, health signals, observation windows, and abort thresholds",
+        "uses readiness beyond process liveness"
+      ]
+    }
+  ]
+}

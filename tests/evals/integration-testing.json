@@ -1,0 +1,46 @@
+{
+  "skill": "integration-testing",
+  "should_trigger": [
+    "Write tests that check our repository layer against a real Postgres database.",
+    "Test that our Kafka consumer handles redelivered messages correctly.",
+    "Set up Testcontainers for our Spring Boot service tests.",
+    "Our tests use an in-memory SQLite but production is Postgres; is that a problem?",
+    "verify the HTTP client we wrote for the shipping API actually handles their error responses",
+    "Add tests for our migration scripts and ORM mappings."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Write unit tests for the discount rules engine.",
+      "better_skill": "unit-testing"
+    },
+    {
+      "prompt": "Automate a browser test of the full signup journey.",
+      "better_skill": "e2e-testing"
+    },
+    {
+      "prompt": "What mix of unit, integration, and E2E tests should our team aim for?",
+      "better_skill": "testing"
+    },
+    {
+      "prompt": "Our CI pipeline takes 40 minutes; restructure the stages.",
+      "better_skill": "ci-cd"
+    },
+    {
+      "prompt": "Write a docker-compose file for local development with Postgres and Redis.",
+      "better_skill": "docker"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Add integration tests for our OrderRepository, which uses Postgres-specific upserts and transactions. Current tests mock the database.",
+      "expectations": [
+        "uses a real, version-pinned Postgres (e.g. container) rather than an in-memory substitute with different semantics",
+        "applies the real migrations/configuration and waits on readiness rather than port-open",
+        "gives each test isolated data or schema so tests do not depend on order or leftover state",
+        "considers whether transaction-rollback isolation is valid when commit visibility or multiple connections is under test",
+        "covers representative failures such as constraint violations or concurrent upserts",
+        "does not label mocked-database tests as integration evidence"
+      ]
+    }
+  ]
+}

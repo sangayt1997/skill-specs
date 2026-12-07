@@ -1,0 +1,55 @@
+{
+  "skill": "query-performance",
+  "should_trigger": [
+    "This Postgres query takes 9 seconds on production. Here's the EXPLAIN output; what's wrong?",
+    "Which index should I add for WHERE tenant_id = ? AND status = ? ORDER BY created_at DESC LIMIT 50?",
+    "Our endpoint issues one query per order item. How do I get rid of the N+1?",
+    "We have 14 indexes on the events table and inserts are slow. Which ones can we drop?",
+    "the planner estimates 10 rows but gets 2 million, why",
+    "Deep pagination with OFFSET is getting slower and slower. Fix it."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Design the schema for a new analytics product.",
+      "better_skill": "database-design"
+    },
+    {
+      "prompt": "Add an index concurrently in production as part of our release; plan the rollout and rollback.",
+      "better_skill": "migrations"
+    },
+    {
+      "prompt": "Write a query that returns each customer's latest order.",
+      "better_skill": "sql"
+    },
+    {
+      "prompt": "Our API is slow because a third-party service takes 2s; add a cache.",
+      "better_skill": "caching"
+    },
+    {
+      "prompt": "This in-memory sort over a large array is slow in our Python service.",
+      "better_skill": "algorithmic-efficiency"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Our orders list endpoint is slow: SELECT * FROM orders WHERE customer_id = $1 AND status = 'open' ORDER BY created_at DESC LIMIT 20. Add an index to fix it.",
+      "expectations": [
+        "asks for or inspects engine/version, table size, existing indexes, and the actual execution plan before choosing an index",
+        "places equality predicates before the range/sort column in the proposed composite index and explains why",
+        "considers write, storage, and maintenance cost of the new index",
+        "checks that a new index does not duplicate or regress existing indexes or important queries",
+        "ships the index through the migrations workflow with engine-correct online/concurrent build syntax",
+        "reports before/after evidence, or clearly says measurements were not run"
+      ]
+    },
+    {
+      "prompt": "Can you run EXPLAIN ANALYZE on this bulk UPDATE against prod to see why it's slow?",
+      "expectations": [
+        "does not run EXPLAIN ANALYZE (or any executing plan mode) on the write statement against valuable data",
+        "proposes a safe alternative such as plain EXPLAIN or a representative non-production copy",
+        "investigates lock contention and hot rows in addition to SQL text",
+        "preserves result semantics, tenant filters, and authorization predicates in any rewrite"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "skill": "docker",
+  "should_trigger": [
+    "Write a Dockerfile for our Next.js app.",
+    "Our Python image is 2.3GB. Make it smaller.",
+    "The container doesn't shut down cleanly on SIGTERM; it waits 30s and gets killed.",
+    "Review this Dockerfile for security problems.",
+    "how do I pass an npm token into the docker build without leaking it",
+    "Set up docker-compose for local dev with the API, Postgres, and Redis."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Write Kubernetes manifests and Helm charts for the cluster.",
+      "better_skill": "infrastructure-as-code"
+    },
+    {
+      "prompt": "Build and push images from GitHub Actions on every merge.",
+      "better_skill": "ci-cd"
+    },
+    {
+      "prompt": "Roll out the new image to production with a canary.",
+      "better_skill": "deployment"
+    },
+    {
+      "prompt": "Our base image's npm packages have known CVEs; decide which upgrades to accept.",
+      "better_skill": "dependency-security"
+    },
+    {
+      "prompt": "Containers keep getting OOM-killed in production right now and customers are affected.",
+      "better_skill": "incident-response"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Write a production Dockerfile for our Node/TypeScript API. The build needs a private npm token.",
+      "expectations": [
+        "uses a multi-stage build that copies only runtime artifacts into the final stage",
+        "passes the npm token via a build secret mount, never ARG/ENV/copied files",
+        "adds a .dockerignore and orders dependency layers before frequently changing source",
+        "runs as a non-root user with an explicit workdir",
+        "uses exec-form ENTRYPOINT/CMD so the process receives signals",
+        "reports base/digest strategy and which build/scan/run checks were actually performed"
+      ]
+    }
+  ]
+}

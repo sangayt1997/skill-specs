@@ -1,6 +1,6 @@
 ---
 name: documentation
-description: Create and maintain accurate, task-oriented technical documentation, including READMEs, tutorials, how-to guides, references, API contracts, architecture records, runbooks, docstrings, and code comments. Apply when users or maintainers need durable guidance; avoid duplicating clearer authoritative sources.
+description: Create and maintain accurate, task-oriented technical documentation: READMEs, tutorials, how-to guides, reference, API docs, architecture decision records, runbooks, docstrings, and code comments. Use when users or maintainers need durable written guidance or docs are missing, stale, or confusing. Not for requirements or PRDs (use `requirements-analysis`), implementation plans (use `implementation-planning`), commit messages and release notes (use `git-workflow`), search-ranking content (use `seo`), or SKILL.md files (use `agent-skill-authoring`).
 ---
 
 # Documentation
@@ -23,7 +23,7 @@ Before writing or changing documentation:
 
 Ask for missing facts only when they cannot be established from project evidence and guessing would create misleading instructions.
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** keep documentation consistent with the current implementation, supported versions, configuration, and user-visible behavior.
 - **MUST** distinguish verified behavior from proposals, assumptions, historical context, and future plans.
@@ -38,6 +38,8 @@ Ask for missing facts only when they cannot be established from project evidence
 ## Choose the Right Document Type
 
 Do not mix incompatible reader goals without structure.
+
+Adjacent artifacts have their own skills: commit messages, changelogs, and release notes (use `git-workflow`); PRDs and acceptance criteria (use `requirements-analysis`); implementation plans (use `implementation-planning`).
 
 ### Tutorial
 
@@ -213,7 +215,7 @@ Use one durable versioning strategy rather than scattering ad hoc badges and war
 
 Consider localization: avoid embedding words inside images, concatenating translatable fragments, or relying on culture-specific formats without explanation.
 
-## Maintenance and Validation
+## Maintenance and Verification
 
 Before finishing:
 
@@ -225,4 +227,6 @@ Before finishing:
 6. Search for conflicting or now-obsolete documentation and update, redirect, or remove it.
 7. Review the diff for accidental secrets, private data, unsafe commands, stale screenshots, and unrelated rewrites.
 
-If a command or example could not be verified, state that limitation. Report material documentation changes and any remaining source-of-truth or compatibility uncertainty; do not claim completeness merely because every heading is populated.
+## Report
+
+Report material documentation changes and any remaining source-of-truth or compatibility uncertainty; do not claim completeness merely because every heading is populated. List which commands, examples, builds, and link checks were actually run (with results) separately from those that were not run or could not be verified, and never describe an unexecuted command or example as tested.

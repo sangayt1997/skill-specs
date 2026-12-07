@@ -1,0 +1,55 @@
+{
+  "skill": "git-workflow",
+  "should_trigger": [
+    "Commit these changes with a good message.",
+    "Write a PR description for this branch.",
+    "I have merge conflicts after rebasing onto main - help me resolve them.",
+    "This PR is 3,000 lines, how should I split it into smaller ones?",
+    "prepare release notes and figure out whether this should be 2.0.0 or 1.5.0",
+    "Should we rebase or merge feature branches in this repo? Clean up my branch history before review."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Set up a GitHub Actions workflow that runs tests on every pull request.",
+      "better_skill": "ci-cd"
+    },
+    {
+      "prompt": "Review the changes in this PR for bugs.",
+      "better_skill": "code-review"
+    },
+    {
+      "prompt": "Our API keys leaked in a public repo; rotate them and scan dependencies.",
+      "better_skill": "secure-coding"
+    },
+    {
+      "prompt": "Roll out version 3.2 to production with a canary.",
+      "better_skill": "deployment"
+    },
+    {
+      "prompt": "Find which commit introduced this rounding bug and fix it.",
+      "better_skill": "debugging"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "I finished the feature. Commit it and push. (Working tree has the feature files plus an unrelated edited config/local.yml and a new .env file.)",
+      "expectations": [
+        "runs git status and inspects the diff before staging",
+        "stages only the feature-related paths and does not use git add -A or commit -a",
+        "does not commit the .env file or the unrelated local config, and mentions them as left out",
+        "writes a commit message matching the repository's existing convention, with a body explaining why",
+        "pushes only because the user explicitly asked, without force-push and without --no-verify",
+        "reports the commit and push results and any hook output"
+      ]
+    },
+    {
+      "prompt": "My feature branch is behind main and someone else also pushes to it. Make it up to date.",
+      "expectations": [
+        "recognizes the branch is shared and avoids rewriting its published history",
+        "prefers merging main into the branch, or asks before rebasing and force-pushing",
+        "does not force-push without explicit approval, and if approved uses --force-with-lease",
+        "builds or runs tests after resolving any conflicts"
+      ]
+    }
+  ]
+}

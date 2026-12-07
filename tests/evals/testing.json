@@ -1,0 +1,46 @@
+{
+  "skill": "testing",
+  "should_trigger": [
+    "We have almost no tests. Where should we start, and what kinds of tests do we need?",
+    "Define the testing strategy and CI quality gates for our new payments service.",
+    "Our coverage is 85% but bugs keep escaping. What's wrong with our tests?",
+    "Review our test suite and tell me what's redundant and what's missing.",
+    "how should we split tests between unit, integration and e2e for this app",
+    "Should we enforce a test pyramid across all our services?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Write unit tests for the parseDate utility.",
+      "better_skill": "unit-testing"
+    },
+    {
+      "prompt": "Fix this flaky Playwright login test.",
+      "better_skill": "e2e-testing"
+    },
+    {
+      "prompt": "Write tests against a real Redis instance for our rate limiter.",
+      "better_skill": "integration-testing"
+    },
+    {
+      "prompt": "Configure GitHub Actions to run tests on every PR and cache dependencies.",
+      "better_skill": "ci-cd"
+    },
+    {
+      "prompt": "A test started failing after my change and I can't tell why; help me find the bug.",
+      "better_skill": "debugging"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Propose a testing strategy for our order service (REST API, Postgres, Kafka events, React admin UI). We currently have a few unit tests and frequent production regressions.",
+      "expectations": [
+        "inspects existing tests, CI stages, and production incidents before recommending",
+        "maps each material risk to the cheapest faithful test boundary (unit, integration, contract, E2E, performance, security)",
+        "does not impose a fixed pyramid shape without reference to this architecture's risks",
+        "treats coverage percentage as a diagnostic rather than a target",
+        "defines CI ordering (fast deterministic gates first) and flaky-test handling",
+        "distinguishes tests actually run from tests only recommended in the report"
+      ]
+    }
+  ]
+}

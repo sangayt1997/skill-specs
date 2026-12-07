@@ -1,0 +1,40 @@
+{
+  "skill": "internationalization",
+  "should_trigger": [
+    "We need to add French and German to our React app. Where do we start?",
+    "Our message says '1 items' and Polish translators say the plural is wrong. Fix the pluralization.",
+    "Add Arabic support - the layout needs to flip right to left.",
+    "Dates show up in US format for everyone and the times are off for users in Asia.",
+    "Make our transactional emails go out in the recipient's language and currency.",
+    "Set up pseudo-localization so we can catch hard-coded strings and truncated labels before translation."
+  ],
+  "should_not_trigger": [
+    {"prompt": "Add hreflang tags and localized sitemaps for our /fr and /de pages.", "better_skill": "seo"},
+    {"prompt": "Choose a spacing scale and typography system for our design tokens.", "better_skill": "ui-design"},
+    {"prompt": "Make the dropdown keyboard accessible and announce the selected option to screen readers.", "better_skill": "accessibility"},
+    {"prompt": "Our Postgres query sorting users by created_at is slow; add an index.", "better_skill": "query-performance"},
+    {"prompt": "Convert this file from CRLF to LF line endings.", "better_skill": null}
+  ],
+  "scenarios": [
+    {
+      "prompt": "In our app we render `t('you_have') + ' ' + count + ' ' + (count === 1 ? t('message') : t('messages'))`. Clean this up for translation.",
+      "expectations": [
+        "identifies the project's existing i18n library and uses its message syntax",
+        "replaces the concatenation with a single message using ICU plural syntax including an `other` category",
+        "removes the `count === 1` ternary in favor of CLDR plural rules",
+        "formats the count with the message formatter or Intl so digits localize",
+        "notes migration of the old keys in existing catalogs rather than silently deleting them"
+      ]
+    },
+    {
+      "prompt": "Add right-to-left support for Hebrew to our web app.",
+      "expectations": [
+        "sets lang and dir on the document root derived from the locale",
+        "converts physical left/right CSS to logical properties in the changed scope",
+        "distinguishes icons that should mirror from ones that should not",
+        "isolates mixed-direction user content with dir=auto or bdi",
+        "reports which RTL checks were actually rendered versus recommended"
+      ]
+    }
+  ]
+}

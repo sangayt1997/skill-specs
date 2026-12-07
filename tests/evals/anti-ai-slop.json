@@ -1,0 +1,54 @@
+{
+  "skill": "anti-ai-slop",
+  "should_trigger": [
+    "This dashboard looks like every other AI-generated SaaS template. Make it feel like our product.",
+    "Our landing page is a centered hero, three feature cards, testimonials, and pricing. It's bland. Redesign it.",
+    "Everything is in a rounded card with a shadow and nothing stands out. Fix the hierarchy.",
+    "Review this UI and tell me why it looks generic.",
+    "The copy says 'Supercharge your workflow' and 'Seamless all-in-one platform'. Make it less slop-y.",
+    "Claude built this page and it has purple gradients and icons in colored squares everywhere. Clean it up."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Build a design system from scratch: color tokens, type scale, spacing, and components.",
+      "better_skill": "ui-design"
+    },
+    {
+      "prompt": "Audit this page for WCAG 2.2 AA conformance and screen-reader support.",
+      "better_skill": "accessibility"
+    },
+    {
+      "prompt": "Improve this landing page's title tags and meta descriptions so it ranks better.",
+      "better_skill": "seo"
+    },
+    {
+      "prompt": "Our dashboard takes 6 seconds to render; make it faster.",
+      "better_skill": "frontend-performance"
+    },
+    {
+      "prompt": "Refactor this component's prop drilling into context.",
+      "better_skill": "react"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Redesign the home screen of our translation-management app. Right now it's a sidebar, four metric cards, a chart, an activity feed, and quick actions. Make it look less AI-generated.",
+      "expectations": [
+        "establishes product truth (user, primary job, next action, real content) or states minimal reversible assumptions before redesigning",
+        "writes a one-sentence design thesis tied to product truth rather than mood adjectives like 'clean, modern'",
+        "names concrete problems such as equal visual weight or redundant containment instead of just labeling choices 'AI-generated'",
+        "justifies each card, border, badge, gradient, or animation with a named role, removing decoration whose only purpose is filling space",
+        "does not invent metrics, customer quotes, or product capabilities; uses clearly provisional content",
+        "covers realistic states (empty, loading, error, long content) and does not regress accessibility"
+      ]
+    },
+    {
+      "prompt": "Our design system uses cards and a centered hero on purpose. Make the marketing page feel more distinctive.",
+      "expectations": [
+        "preserves the established conventions from the existing design system rather than replacing them to appear different",
+        "improves execution of the justified patterns (hierarchy, content, copy) instead of adding novelty",
+        "replaces generic claims with concrete product language without manufacturing specificity"
+      ]
+    }
+  ]
+}

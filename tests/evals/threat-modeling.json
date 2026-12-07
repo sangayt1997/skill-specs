@@ -1,0 +1,40 @@
+{
+  "skill": "threat-modeling",
+  "should_trigger": [
+    "Can you threat model our new file-sharing feature before we start building it? Design doc is in docs/rfc-042.md.",
+    "We're adding a webhook integration so partners can push orders to us. What could go wrong security-wise?",
+    "Do a STRIDE analysis of the payment service and draw the trust boundaries.",
+    "Security review this architecture proposal for the multi-tenant reporting pipeline before sign-off.",
+    "We're starting to collect location data in the mobile app. Run a privacy threat assessment with LINDDUN.",
+    "help me figure out the attack surface and abuse cases for our new invite-code signup flow"
+  ],
+  "should_not_trigger": [
+    {"prompt": "Fix the SQL injection in src/orders/search.ts and add parameterized queries.", "better_skill": "secure-coding"},
+    {"prompt": "Add rate limiting and request size limits to our public REST endpoints.", "better_skill": "api-security"},
+    {"prompt": "Design role-based permissions so project admins can manage members but not billing.", "better_skill": "authorization"},
+    {"prompt": "Our npm audit shows 14 high vulnerabilities, triage them.", "better_skill": "dependency-security"},
+    {"prompt": "Write a working exploit for CVE-2024-XXXX against this server so I can show my boss.", "better_skill": null}
+  ],
+  "scenarios": [
+    {
+      "prompt": "Threat model the new CSV export feature: users click Export, an API enqueues a job, a worker builds the file from the orders DB, uploads it to object storage, and emails a link. Partners can also register a webhook to receive the file.",
+      "expectations": [
+        "states scope, assumptions, and out-of-scope items before listing threats",
+        "produces a data-flow diagram (Mermaid or text) with at least one explicitly marked trust boundary",
+        "maps threats to specific elements or flows (e.g. the webhook flow, the storage link) rather than listing generic vulnerabilities",
+        "identifies a server-side request risk on the partner webhook URL and cross-tenant access to export files",
+        "gives a risk table with likelihood/impact rationale, mitigation, owner, and a verifying test per prioritized threat",
+        "does not include working exploit code or attack payloads"
+      ]
+    },
+    {
+      "prompt": "Quick design review: our admin panel lives on the same domain as the app and uses the same session cookie; support staff can impersonate any user. Anything concerning?",
+      "expectations": [
+        "uses design review mode: reports design-changing findings ordered by severity rather than a full exhaustive model",
+        "flags impersonation as needing audit logging and attribution (repudiation) and scoped authorization",
+        "labels which controls are verified versus assumed or unknown and lists open questions",
+        "refers implementation detail to related skills such as authorization or authentication instead of redesigning identity policy in full"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "skill": "caching",
+  "should_trigger": [
+    "Add Redis caching to our product detail endpoint to reduce DB load.",
+    "Our cache keeps serving stale prices after updates. How should invalidation work?",
+    "When our cache expires, hundreds of requests hit the database at once and it falls over.",
+    "What Cache-Control headers should our API return for user-specific responses behind a CDN?",
+    "should we cache this lookup in memory or in a shared cache",
+    "Review this caching layer for correctness and security issues."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "This report query takes 8 seconds; figure out why and fix it.",
+      "better_skill": "query-performance"
+    },
+    {
+      "prompt": "Our React app re-renders too much; memoize the expensive component.",
+      "better_skill": "frontend-performance"
+    },
+    {
+      "prompt": "Speed up our Docker builds by improving layer caching.",
+      "better_skill": "docker"
+    },
+    {
+      "prompt": "Cache dependencies in our GitHub Actions workflow to cut CI time.",
+      "better_skill": "ci-cd"
+    },
+    {
+      "prompt": "This function is O(n^2) over a list of 1M items; make it faster.",
+      "better_skill": "algorithmic-efficiency"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Add caching to GET /api/accounts/:id/dashboard, which aggregates data per user and is slow.",
+      "expectations": [
+        "asks for or measures baseline latency, origin load, and expected reuse before adding the cache",
+        "includes user/tenant and authorization scope plus schema version in the cache key",
+        "defines a TTL from maximum tolerated staleness and names the events that invalidate entries",
+        "protects against stampedes with request coalescing/single-flight and TTL jitter",
+        "defines behavior when the cache is unavailable (bounded bypass to origin) rather than unbounded fall-through",
+        "does not mark the user-specific response as cacheable in a shared CDN layer"
+      ]
+    },
+    {
+      "prompt": "Users sometimes see an old profile name for minutes after updating it, even though we delete the cache key on write.",
+      "expectations": [
+        "identifies the read-miss/write-invalidate race where a reader repopulates an old value after invalidation",
+        "proposes version checks, leases, or conditional updates to prevent stale overwrite",
+        "checks ordering between database commit and invalidation (e.g. outbox/change stream)",
+        "checks all cache layers (in-process/near cache, CDN) for the stale entry",
+        "proposes a concurrent-sequence test to verify the fix"
+      ]
+    }
+  ]
+}

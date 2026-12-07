@@ -1,6 +1,6 @@
 ---
 name: system-design
-description: Design or evaluate software systems from requirements through boundaries, data, interfaces, quality attributes, operations, and evolution. Apply when a change requires system-level structure or cross-cutting architectural decisions; use focused implementation skills when the problem is local to one component.
+description: Design or evaluate a system or major subsystem from requirements through components, data ownership, interfaces, quality attributes, failure behavior, security, operations, and evolution, comparing alternatives with explicit trade-offs. Use for design docs, architecture proposals, 'design a system for X', or reviewing an architecture. Not for eliciting requirements (use `requirements-analysis`), sequencing implementation work (use `implementation-planning`), schema design (use `database-design`), or changes local to one component.
 ---
 
 # System Design
@@ -23,7 +23,7 @@ Architecture is a set of consequential decisions and constraints, not a collecti
 
 Adapt the depth to consequence and reversibility. A small internal feature may need a short design note; a new platform, critical data path, or irreversible migration needs multiple views, quantified analysis, and stakeholder review.
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** distinguish confirmed requirements from assumptions and design choices.
 - **MUST** assign one authority for every durable fact and protected invariant.
@@ -31,7 +31,7 @@ Adapt the depth to consequence and reversibility. A small internal feature may n
 - **MUST** explain material trade-offs and rejected alternatives, including doing nothing.
 - **MUST** preserve existing behavior and compatibility unless an approved requirement changes them.
 - **MUST NOT** select microservices, events, queues, caches, databases, regions, or vendors before identifying the requirement they satisfy.
-- **MUST NOT** imply unauthorized infrastructure changes, data movement, external communication, or destructive migration.
+- **MUST NOT** perform or imply infrastructure changes, data movement, external communication, or destructive migration without explicit user authorization for the specific target.
 - **MUST NOT** treat a diagram, framework checklist, or technology inventory as sufficient analysis.
 - **SHOULD** make decisions reversible when uncertainty is high and the cost of optionality is reasonable.
 - **SHOULD** reuse project conventions and proven platform capabilities unless evidence justifies divergence.
@@ -185,11 +185,11 @@ Use redundancy only across independent failure domains and test it. Bound retrie
 
 Backups are not a recovery design until restores are automated or rehearsed, integrity is checked, credentials and dependencies are available, and recovery objectives are demonstrated.
 
-For consensus, replication, distributed transactions, clocks, or partitions, apply the distributed-systems skill rather than compressing those correctness decisions into a diagram.
+For consensus, replication, distributed transactions, clocks, or partitions (use `distributed-systems`) rather than compressing those correctness decisions into a diagram.
 
 ## Security, Privacy, and Abuse Resistance
 
-Threat-model the proposed system and significant changes.
+Threat-model the proposed system and significant changes; for a structured threat model (use `threat-modeling`).
 
 - Identify assets, actors, entry points, trust boundaries, and abuse cases.
 - Authenticate identities and authorize every protected action using least privilege.
@@ -207,25 +207,11 @@ Consider supply-chain, dependency, configuration, insider, denial-of-service, an
 
 Allocate latency and capacity budgets along critical paths. Identify resource demand, contention, fan-out, data access, caching opportunities, partition keys, and hard limits. Model skew and failure capacity, not only averages.
 
-Define overload and backpressure before autoscaling. State how work is admitted, prioritized, queued, shed, degraded, or rejected while protecting downstream resources. For capacity models, partitioning, autoscaling, hotspots, load tests, and growth operations, apply the scalability skill.
+Define overload and backpressure before autoscaling. State how work is admitted, prioritized, queued, shed, degraded, or rejected while protecting downstream resources. For capacity models, partitioning, autoscaling, hotspots, load tests, and growth operations (use `scalability`).
 
 ## Operability and Observability
 
-Design how the system will be understood and controlled in production.
-
-Define:
-
-- service and dependency health;
-- SLI measurements and alert conditions;
-- structured logs, metrics, traces, and correlation identifiers;
-- dashboards by user journey, component, tenant, and failure domain as appropriate;
-- safe configuration, feature flags, and runtime limits;
-- runbooks for common failures and recovery;
-- ownership, escalation, and support boundaries;
-- audit and diagnostic access controls; and
-- capacity, cost, security, and dependency review cadence.
-
-Prefer alerts on actionable user impact or imminent exhaustion over raw resource noise. Ensure telemetry remains useful during overload and does not expose secrets, create unbounded cardinality, or become a failure amplifier.
+Define health, SLIs and alerts, telemetry and correlation, runbooks, ownership, and safe runtime controls; telemetry must not expose secrets or create unbounded cardinality. Read [references/operability.md](references/operability.md) when designing the operational model; for instrumentation detail (use `observability`).
 
 ## Delivery and Deployment
 
@@ -259,9 +245,7 @@ Strangler migrations can reduce cutover risk, but the routing layer and split ow
 
 ## Cost and Sustainability
 
-Estimate build, migration, steady-state, peak, recovery, support, and exit costs. Include network transfer, replicas, idle headroom, storage growth, observability, licensing, backups, and engineering operations.
-
-Track useful work per unit cost and resource. Prefer demand-aligned resources, efficient algorithms and storage, data lifecycle controls, and managed capabilities when they reduce total risk and waste. Do not reduce resilience, security, or user outcomes solely to improve a single cost metric; expose the trade-off for decision.
+Estimate build, migration, steady-state, peak, recovery, support, and exit costs; never trade away resilience or security for one cost metric without exposing it. Read [references/cost-and-sustainability.md](references/cost-and-sustainability.md) when cost is a decision driver.
 
 ## Compare Alternatives
 
@@ -280,9 +264,9 @@ Identify:
 - **trade-off points** where one quality improves while another worsens; and
 - **unknowns** requiring a spike, benchmark, threat model, or stakeholder decision.
 
-## Validate Before Commitment
+## Verification
 
-Match validation to the risk:
+Match verification to the risk before commitment:
 
 - walk critical and failure scenarios through the design;
 - prototype uncertain integrations or algorithms;
@@ -294,39 +278,9 @@ Match validation to the risk:
 - use fault injection where safe; and
 - review with implementers, operators, security, data owners, and affected business stakeholders.
 
-Record test conditions and limitations. Passing a prototype proves only the conditions exercised.
+Record test conditions and limitations. Passing a prototype proves only the conditions exercised. Read [references/documentation-and-review.md](references/documentation-and-review.md) when writing architecture documents or ADRs and for the final review checklist.
 
-## Architecture Documentation
-
-Keep documentation near the system and version it when practical. Prefer a small set of maintained artifacts:
-
-- problem statement, requirements, assumptions, and non-goals;
-- context plus necessary structural, dynamic, data, and deployment views;
-- interface and data contracts;
-- SLOs, threat model, failure analysis, and operational model;
-- migration plan; and
-- architecture decision records for consequential choices.
-
-An architecture decision record should include context, decision, status, alternatives, consequences, evidence, owner, date, and review trigger. Supersede decisions rather than rewriting history without trace.
-
-Diagrams and prose must agree with implementation. Add automated checks for stable architectural constraints, and schedule review when reality cannot be derived automatically.
-
-## Review Checklist
-
-Before completing the design, verify:
-
-- stakeholders agree on outcome, scope, priorities, and non-goals;
-- assumptions are visible and high-risk ones are tested;
-- every component and durable fact has clear ownership;
-- critical flows, trust boundaries, and failure paths are represented;
-- quality attributes have measurable scenarios or SLOs;
-- compatibility, migration, rollback limits, and decommissioning are defined;
-- security, privacy, operations, cost, and sustainability are addressed;
-- capacity and failure behavior cover the planning horizon;
-- alternatives and trade-offs are honestly recorded; and
-- implementation can be staged into independently verifiable increments.
-
-## Design Output
+## Report
 
 Use this structure unless the repository provides a template:
 
@@ -346,4 +300,4 @@ System design:
 12. Validation evidence and open questions
 ```
 
-End with implementable next steps, decision owners, and explicit approval needs. Do not present assumptions as settled architecture or optional future work as already authorized.
+In section 12, separate validation actually performed (with results) from checks not run or only recommended; never present an untested assumption as verified. End with implementable next steps, decision owners, and explicit approval needs. Do not present assumptions as settled architecture or optional future work as already authorized.

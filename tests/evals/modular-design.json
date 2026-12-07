@@ -1,0 +1,54 @@
+{
+  "skill": "modular-design",
+  "should_trigger": [
+    "Our `shared/` folder has become a dumping ground that everything imports. How should we break it up?",
+    "Billing code reaches directly into the users table and the users module imports billing. Untangle this.",
+    "Define package boundaries for our monorepo so teams stop importing each other's internals.",
+    "Where should the tax calculation logic live: in orders, in a new tax module, or in a shared lib?",
+    "We have circular imports between `catalog` and `pricing`. How do we restructure the dependencies?",
+    "Should I put an interface and DI container in front of this module? It has one implementation."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Should we split this service into separate deployable microservices communicating over a queue?",
+      "better_skill": "distributed-systems"
+    },
+    {
+      "prompt": "Organize our React app's features, routes, and shared UI library across three teams.",
+      "better_skill": "frontend-architecture"
+    },
+    {
+      "prompt": "Clean up the naming and long functions in the billing module.",
+      "better_skill": "clean-code"
+    },
+    {
+      "prompt": "Design the server-side structure for our new Node backend, including background jobs and data access layers.",
+      "better_skill": "backend-architecture"
+    },
+    {
+      "prompt": "Design the overall system for a multi-tenant analytics platform from requirements to deployment.",
+      "better_skill": "system-design"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "The `orders` module imports `inventory/internal/stockRepo.ts` directly, and `inventory` imports `orders/models`. Propose a fix and a way to keep it from regressing.",
+      "expectations": [
+        "defines an allowed dependency direction and a public entry point or contract for each module",
+        "keeps internal representations such as the repository behind the module boundary",
+        "proposes enforcement using existing language, build, lint, or architecture-test mechanisms rather than relying on naming or diagrams",
+        "plans an incremental migration with one source of truth and temporary forwarding adapters rather than duplicated logic",
+        "preserves behavior and transactionality while moving responsibilities"
+      ]
+    },
+    {
+      "prompt": "This utils.ts file is 1,500 lines. Split it into modules.",
+      "expectations": [
+        "does not split solely because the file is large; groups behavior by shared knowledge or reason to change",
+        "maps current callers and dependencies before proposing modules",
+        "does not introduce interfaces, factories, or shared packages without a current boundary or variability need",
+        "checks the result for cycles and unexpected fan-in"
+      ]
+    }
+  ]
+}

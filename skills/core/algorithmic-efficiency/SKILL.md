@@ -1,6 +1,6 @@
 ---
 name: algorithmic-efficiency
-description: Prevent avoidable algorithmic, computational, database, network, and scalability problems during code implementation, modification, refactoring, and review. Apply across frontend and backend projects while keeping analysis proportional and avoiding premature optimization.
+description: Prevent avoidable time, memory, query-count, and round-trip cost in code paths - nested loops over growing data, repeated lookups, N+1 calls, unbounded buffers - while keeping solutions simple and avoiding premature optimization. Use when writing, changing, or reviewing code that processes growing collections, loops over I/O, or is slow at the code level. Not for system capacity planning (use `scalability`), execution plans and indexes (use `query-performance`), or Core Web Vitals (use `frontend-performance`).
 ---
 
 # Algorithmic Efficiency
@@ -20,7 +20,7 @@ Before changing a scale-sensitive path:
 
 Keep this reasoning lightweight and internal unless reporting is warranted.
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** preserve correctness, security, ordering, duplicates, consistency, transactions, and error semantics.
 - **MUST** investigate accidental `O(n^2)`, `O(n^3)`, exponential behavior, N+1 queries, repeated remote calls, unbounded concurrency, and unbounded memory when realistic inputs make them significant.
@@ -79,13 +79,22 @@ Define every variable and analyze actual input relationships:
 
 Account for preprocessing, sorting, hashing, recursion, output size, remote operations, and memory. Include output-sensitive cost for `k` results. Distinguish expected, amortized, and worst-case bounds when relevant.
 
-## Validation and Reporting
+## Verification
 
 Big-O does not capture latency, disk I/O, allocation pressure, cache behavior, serialization, concurrency limits, runtime behavior, user responsiveness, or framework overhead.
 
 When performance matters, benchmark or profile representative workloads. Inspect query plans, counts, rows scanned/transferred, and round trips. Test boundaries, memory, pagination, batching, streaming, and concurrency. For frontends, measure responsiveness and main-thread work. Add focused regression tests only when worth maintaining.
 
+Concrete checks before claiming an improvement or no regression:
+
+- Re-derive the before-and-after complexity with every variable defined, and confirm the tests cover empty, single-element, duplicate, and largest-realistic inputs.
+- Run the existing tests for the changed path to prove ordering, duplicates, and error semantics are unchanged.
+- For query changes, count queries per request (ORM query log, test assertion on query count, or tracing) before and after; for N+1 fixes, assert the count no longer grows with `n`.
+- For claimed speedups, run a benchmark or profiler on a representative input size and record the numbers, environment, and input size.
+
 Do not invent measurements or present an unmeasured constant-factor improvement as fact.
+
+## Report
 
 Report only meaningful optimizations or regressions, material scalability effects, architectural trade-offs, or explicit user requests:
 
@@ -98,4 +107,4 @@ Performance:
 - Trade-off: Retains an additional lookup structure.
 ```
 
-Include variable definitions, workload assumptions, and uncertainty when needed for accuracy.
+Include variable definitions, workload assumptions, and uncertainty when needed for accuracy. Separate checks actually run (tests, query counts, benchmarks, with their results) from checks that were not run or are only recommended; never present an estimated complexity or speedup as measured when no measurement was performed.

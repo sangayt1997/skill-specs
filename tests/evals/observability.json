@@ -1,0 +1,46 @@
+{
+  "skill": "observability",
+  "should_trigger": [
+    "Add OpenTelemetry tracing to our Node services, including across the Kafka queue.",
+    "Define SLOs and alerts for our checkout API.",
+    "Our on-call gets paged 40 times a night for things nobody acts on. Fix our alerting.",
+    "What should we log for each request, and in what format?",
+    "our prometheus bill exploded after we added user_id as a label",
+    "Build a dashboard that helps us find the cause when latency spikes."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "The site is down right now; coordinate the incident and write the status page update.",
+      "better_skill": "incident-response"
+    },
+    {
+      "prompt": "This endpoint is slow; profile it and find the hot code path.",
+      "better_skill": "debugging"
+    },
+    {
+      "prompt": "Make the API handle 10x traffic.",
+      "better_skill": "scalability"
+    },
+    {
+      "prompt": "Set up a canary deployment that rolls back automatically.",
+      "better_skill": "deployment"
+    },
+    {
+      "prompt": "This SQL query is slow; analyze its execution plan.",
+      "better_skill": "query-performance"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Add metrics and alerting for our payments API. Right now we only have logs.",
+      "expectations": [
+        "defines SLIs from user-visible outcomes (success, latency) with precise good/total events",
+        "uses counters and histograms appropriately and keeps labels bounded (no user IDs, request IDs, or raw URLs as labels)",
+        "makes every page actionable with an owner, severity, and runbook link, routing non-urgent conditions to tickets",
+        "uses multi-window burn-rate or similarly robust alerting where SLOs exist",
+        "ensures no secrets, tokens, or unnecessary personal data are recorded",
+        "verifies alerts fire and resolve, or states that verification was not run"
+      ]
+    }
+  ]
+}

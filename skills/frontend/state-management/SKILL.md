@@ -1,6 +1,6 @@
 ---
 name: state-management
-description: Choose, model, implement, or review frontend state ownership across component state, URL, server cache, shared client workflows, forms, and browser persistence. Apply when state is duplicated, synchronized, shared, persisted, or handled by a store; preserve the repository's existing solution unless evidence justifies change.
+description: Choose, model, implement, or review frontend state ownership across component state, URL, server cache (TanStack Query, SWR), shared client stores (Redux, Zustand, context), forms, and browser persistence. Use when state is duplicated, out of sync, shared across features, persisted, or a store is being added or replaced; preserve the existing solution unless evidence justifies change. Not for server-side caches (use `caching`) or bugs inside a single component's hooks (use `react`).
 ---
 
 # State Management
@@ -20,9 +20,9 @@ State management is primarily an ownership and lifecycle problem. A global store
 7. Test transitions, rerenders, navigation, reload, multiple tabs, stale data, failures, and cleanup as applicable.
 8. Measure before introducing selector memoization, fine-grained subscriptions, normalization, or a new library.
 
-Do not replace an established store or data-fetching solution to implement one feature unless the user requests it or the current tool cannot meet a demonstrated requirement.
+Do not replace an established store or data-fetching solution to implement one feature unless the user requests it or the current tool cannot meet a demonstrated requirement. For bugs inside one component's hooks (use `react`); for server-side caches (use `caching`); for typing state models and discriminated unions (use `typescript`); for Next.js server caching and revalidation (use `nextjs`).
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** identify one authoritative owner for every independent fact.
 - **MUST** keep state transitions valid, immutable where required by the tool, and observable through supported APIs.
@@ -33,6 +33,8 @@ Do not replace an established store or data-fetching solution to implement one f
 - **MUST NOT** mirror the same writable fact in multiple stores without an explicit authority and synchronization protocol.
 - **MUST NOT** put derived values in state merely to avoid recalculation.
 - **MUST NOT** make every local UI flag global for consistency.
+- **MUST NOT** log, persist, or send state containing personal data or credentials to devtools, analytics, or third-party services without redaction and authorization.
+- **MUST NOT** claim tests, measurements, or multi-tab/SSR checks that were not run.
 - **SHOULD** express domain changes as intent rather than exposing arbitrary setters.
 
 ## Classify State Before Choosing a Tool
@@ -231,58 +233,9 @@ Require:
 
 Use the renderer's supported external-store subscription API rather than an ad hoc Effect subscription, which can tear or hydrate inconsistently under concurrent rendering.
 
-## Persistence and Browser Storage
+## Persistence, Storage, and Hydration
 
-Choose persistence by value and scale:
-
-- URL for shareable navigable state;
-- server profile for cross-device durable preferences and authoritative records;
-- cookie for small request-visible values with appropriate security properties;
-- session storage for tab-scoped disposable values;
-- local storage for small origin-scoped preferences that tolerate synchronous access and eviction; and
-- IndexedDB for larger structured, indexed, transactional, asynchronous local data.
-
-Browser storage is user-controlled, origin-scoped, quota-limited, evictable, unavailable in some modes, and readable by scripts with origin access. Do not store secrets or assume durability.
-
-For persisted state:
-
-- define a schema version and migration or discard path;
-- validate on read and handle corrupt, missing, old, or future data;
-- namespace keys by application and identity where necessary;
-- bound size and retention;
-- clear identity-specific data on logout/account switch;
-- coordinate multiple tabs through supported events or channels when required;
-- handle quota and denied-access failures; and
-- avoid synchronous large serialization on the main thread.
-
-Do not persist an entire global or query cache by default. Select fields, redact sensitive data, set maximum age, and use a build/schema buster when incompatible releases must discard it.
-
-## Server Rendering and Hydration
-
-Never share per-request state through a module-global store on the server. Create isolated store/cache instances per request and send only authorized serializable state to the client.
-
-- Ensure server and client initial snapshots match.
-- Do not read browser storage during server render.
-- Reconcile persisted client preferences after hydration without creating misleading flashes where possible.
-- Keep hydration payload minimal and escape it safely.
-- Preserve timestamps/freshness metadata for dehydrated server queries.
-- Understand whether framework server components and client caches can diverge after client refetch.
-
-If the same data renders in both a server component and a client query cache, define which layer revalidates the server output; otherwise counts or summaries may become inconsistent.
-
-## Normalization and Selectors
-
-Normalize relational client-owned data when entities repeat across views and independent updates need one identity. Typical shape: entity tables keyed by ID plus ordered ID lists. Do not normalize small, nested, read-only server responses without an update or lookup benefit.
-
-Selectors:
-
-- encapsulate reads and derived policy;
-- accept explicit parameters;
-- return stable references only when consumers benefit;
-- avoid allocating new arrays/objects on every subscription if equality depends on identity; and
-- remain pure.
-
-Memoized selectors need cache scope appropriate to parameters and store instances. A single-entry cache can thrash across many component instances; an unbounded cache can leak memory.
+Choosing URL, cookie, session/local storage, or IndexedDB; versioned persisted state; and per-request server stores, snapshot matching, and dehydrated query caches live in a reference. Read [references/persistence-and-hydration.md](references/persistence-and-hydration.md) when persisting state, reading browser storage, or rendering stores or query caches on the server.
 
 ## Concurrency and Synchronization
 
@@ -309,50 +262,29 @@ Effects that mirror one state container into another are a warning sign. Prefer 
 
 Persisted feature flags or roles can guide presentation but cannot authorize behavior.
 
-## Performance
+## Selectors and Performance
 
-Diagnose whether the cost is update frequency, subscription breadth, selector work, object churn, provider reach, data volume, serialization, or DOM rendering.
-
-- Subscribe to the smallest meaningful slice.
-- Keep state local to avoid unrelated subscribers.
-- Batch coherent updates through supported mechanisms.
-- Preserve structural sharing for unchanged branches.
-- Avoid selectors that scan huge collections for every consumer.
-- Bound caches and histories.
-- Use normalized entities or indexes when measured access patterns justify them.
-
-Do not add a global store to improve performance without a trace. External stores can reduce some renders while adding subscription and consistency complexity.
-
-## Testing
-
-Test invariants and observable transitions rather than library internals.
-
-- Pure-test reducers, state machines, selectors, parsers, serializers, and migrations.
-- Component-test controlled/uncontrolled behavior and local resets.
-- Integration-test providers, query caches, invalidation, optimistic rollback, URL navigation, and persistence.
-- Test reload, back/forward, multiple tabs, offline/reconnect, account switch, stale responses, duplicate mutations, and corrupted storage as relevant.
-- Verify SSR request isolation and hydration consistency.
-- Measure rerenders or selector work only for demonstrated performance risks.
-
-Create fresh store and cache instances per test unless shared lifetime is the behavior under test. Resetting a singleton after each test can hide cross-request leakage.
+Entity normalization, selector design and memoization scope, and diagnosing subscription or rerender cost live in a reference. Read [references/selectors-and-performance.md](references/selectors-and-performance.md) when normalizing data, writing memoized selectors, or addressing a measured state-related performance problem. Do not add a global store to improve performance without a trace.
 
 ## Migration
 
-When changing ownership or libraries:
+For moving state between owners or replacing a store or data-fetching library, read [references/migration.md](references/migration.md) before planning the slices.
 
-1. Characterize current behavior and state lifetime.
-2. Define the destination authority and contract.
-3. Move one vertical slice with an adapter at the old boundary.
-4. Keep writes flowing to one authority; avoid indefinite bidirectional sync.
-5. Migrate persistence with versioned read/transform/write or safe discard.
-6. Measure bundle, rerender, network, and user-flow effects.
-7. Remove old providers, subscriptions, hydration data, storage keys, and adapters after exit criteria.
+## Verification
 
-Do not combine a state-library migration with unrelated visual redesign or API rewrite unless coordinated explicitly.
+Test invariants and observable transitions rather than library internals. Run and record what applies:
 
-## Decision Output
+- Trace each fact in the inventory to one writable authority; search the diff for new duplicated copies, Effects that mirror one container into another, and stored derived values.
+- Pure-test reducers, state machines, selectors, URL parsers, serializers, and persistence migrations; component-test controlled/uncontrolled behavior and resets.
+- Integration-test providers, query caches, invalidation, optimistic rollback, URL back/forward, and persistence.
+- Exercise reload, multiple tabs, offline/reconnect, account or tenant switch (no cross-user cache entries), stale or duplicate responses, and corrupted or old persisted data as relevant.
+- For SSR, confirm per-request store isolation and no hydration mismatch warnings.
+- Measure rerenders (React DevTools Profiler or library devtools) only when claiming a performance change.
+- Run the repository's lint, type checks, and production build where applicable.
 
-Before finishing, verify authority, derived values, transitions, async races, security, persistence, rerender scope, and reset behavior. Run the repository's lint, type, focused tests, and production build where applicable.
+Create fresh store and cache instances per test unless shared lifetime is the behavior under test; resetting a singleton can hide cross-request leakage.
+
+## Report
 
 Report substantial decisions as:
 
@@ -367,7 +299,9 @@ State-management decision:
 - Concurrency and error handling:
 - Security and privacy:
 - Performance evidence:
-- Validation and migration:
+- Migration plan, if any:
+- Checks run (with results):
+- Checks not run or only recommended:
 ```
 
-Do not claim a single source of truth if multiple writable copies remain. Name the authority, explain every replica, and show how divergence is prevented or reconciled.
+Never claim verification that was not performed. Do not claim a single source of truth if multiple writable copies remain. Name the authority, explain every replica, and show how divergence is prevented or reconciled.

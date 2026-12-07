@@ -1,0 +1,47 @@
+{
+  "skill": "refactoring",
+  "should_trigger": [
+    "This 1,200-line OrderService is impossible to work with. Help me break it up without changing behavior.",
+    "We need to upgrade from Angular 14 to 17 - plan and start the migration.",
+    "There are no tests on this legacy billing module and I need to restructure it. How do I do that safely?",
+    "Replace our hand-rolled HTTP client with fetch across the codebase, incrementally.",
+    "which parts of our tech debt should we actually pay down first?",
+    "Write a codemod to move all imports from lib/utils to the new packages/shared module."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Implement a new discount engine with clean, readable code.",
+      "better_skill": "clean-code"
+    },
+    {
+      "prompt": "Review this refactor PR and tell me if anything is wrong.",
+      "better_skill": "code-review"
+    },
+    {
+      "prompt": "Split our monolith into services - what should the boundaries be?",
+      "better_skill": "modular-design"
+    },
+    {
+      "prompt": "Our dependencies have three critical CVEs; triage and patch them.",
+      "better_skill": "dependency-security"
+    },
+    {
+      "prompt": "Why does this function return null for empty carts?",
+      "better_skill": "debugging"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Refactor src/legacy/pricing.js (no tests, used in checkout and invoices) into smaller modules.",
+      "expectations": [
+        "runs existing tests to record a baseline and adds characterization tests pinning current behavior before restructuring",
+        "finds callers of the module before moving or renaming exports",
+        "proceeds in small named steps, running tests between steps",
+        "keeps any discovered bug out of the refactor and reports it separately instead of silently changing behavior",
+        "does not modify characterization test expectations to make them pass",
+        "reports verification commands run and any remaining shims or follow-ups"
+      ],
+      "fixture": "tests/fixtures/legacy-pricing"
+    }
+  ]
+}

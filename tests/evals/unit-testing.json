@@ -1,0 +1,46 @@
+{
+  "skill": "unit-testing",
+  "should_trigger": [
+    "Write unit tests for this tax calculation function.",
+    "Add Jest tests for the `validateCoupon` module, including edge cases.",
+    "These tests mock everything, even simple value objects. How should I restructure them?",
+    "My test depends on the current date and fails at midnight. Fix it.",
+    "add pytest cases for the parser, especially weird inputs",
+    "Should I test this private helper method directly?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Test our SQL queries against a real database to catch dialect issues.",
+      "better_skill": "integration-testing"
+    },
+    {
+      "prompt": "Write an end-to-end test for password reset in the browser.",
+      "better_skill": "e2e-testing"
+    },
+    {
+      "prompt": "What testing layers does our microservices platform need overall?",
+      "better_skill": "testing"
+    },
+    {
+      "prompt": "This function is hard to test because it does five things; restructure it first.",
+      "better_skill": "refactoring"
+    },
+    {
+      "prompt": "This function throws a NullPointerException in production; find the cause.",
+      "better_skill": "debugging"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Write unit tests for `calculateLateFee(invoice, now)` which applies a daily percentage after the due date, capped at 25%.",
+      "expectations": [
+        "reads nearby test conventions before choosing structure or doubles",
+        "covers boundary cases: on the due date, one day after, the cap threshold, and invalid/negative input",
+        "controls time through the injected `now` (or a fake clock) rather than the wall clock",
+        "uses domain-appropriate tolerance or exact decimal comparison for money, not naive float equality",
+        "asserts observable results without reproducing the implementation formula in expected values",
+        "runs the focused tests and reports commands and outcomes, or says they were not run"
+      ]
+    }
+  ]
+}

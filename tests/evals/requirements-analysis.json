@@ -1,0 +1,46 @@
+{
+  "skill": "requirements-analysis",
+  "should_trigger": [
+    "Our sales team keeps asking for 'better exports'. Can you turn that into actual requirements we can build against?",
+    "Write a PRD for letting users schedule reports to be emailed weekly.",
+    "I need acceptance criteria for the password reset ticket, Given/When/Then style please.",
+    "The CEO wants 'team workspaces' by next quarter. What exactly should we build and what's out of scope?",
+    "help me figure out what questions to ask the stakeholder before we commit to this bulk-invite feature",
+    "Turn this rough feature idea into user stories with non-functional requirements and open questions."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Requirements are signed off for scheduled reports; break it into tasks for our Django codebase with files and tests per step.",
+      "better_skill": "implementation-planning"
+    },
+    {
+      "prompt": "Design the architecture for a multi-region event ingestion platform handling 200k events per second.",
+      "better_skill": "system-design"
+    },
+    {
+      "prompt": "Design the REST endpoints and error format for the invitations resource.",
+      "better_skill": "api-design"
+    },
+    {
+      "prompt": "Write a README explaining how to set up the project locally.",
+      "better_skill": "documentation"
+    },
+    {
+      "prompt": "What are the security threats for our new file upload feature?",
+      "better_skill": "threat-modeling"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Product says: 'Customers should be able to cancel their subscription themselves.' That's all we have. Produce what engineering needs to start.",
+      "expectations": [
+        "restates the problem with users and a measurable outcome before listing features",
+        "lists explicit non-goals or deferred items",
+        "writes acceptance criteria that cover error or edge cases such as pending invoices, refunds, or already-cancelled subscriptions, not only the happy path",
+        "asks a small numbered set of clarifying questions that change behavior, each with a recommended default",
+        "labels assumptions separately from facts and does not invent metrics or legal requirements as given",
+        "does not prescribe database tables, endpoints, or libraries"
+      ]
+    }
+  ]
+}

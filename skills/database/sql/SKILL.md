@@ -1,6 +1,6 @@
 ---
 name: sql
-description: Write, modify, debug, or review secure, correct, maintainable SQL and transactional behavior for the repository's actual database engine. Apply when SQL statements, joins, aggregation, data modification, locking, or isolation are central; verify dialect and version semantics.
+description: Write, modify, debug, or review SQL for the project's actual engine and version: joins, aggregation, NULL semantics, window functions, CTEs, upserts, updates and deletes, transactions, locking, and isolation, with parameterized inputs. Use when the correctness or wording of a statement is the main task. Not for making slow queries faster or choosing indexes (use `query-performance`), schema modeling (use `database-design`), or rolling out schema changes (use `migrations`).
 ---
 
 # SQL
@@ -15,12 +15,14 @@ Make data semantics evident in the statement and enforce safety at the database 
 4. Inspect the plan for important queries and test representative and adversarial cases.
 5. For mutations, validate affected rows, atomicity, retry behavior, and recovery before execution.
 
-## Safety and correctness
+## Guardrails
 
+- MUST NOT execute `INSERT`, `UPDATE`, `DELETE`, `MERGE`, DDL, or `TRUNCATE` against any non-disposable database (shared dev, staging, production, or a replica) without explicit user authorization that names the specific database and statement. Writing the SQL is not authorization to run it.
+- Before an authorized write, verify the exact connection target, run the equivalent `SELECT` to preview affected rows, and have a recovery plan (backup, point-in-time restore, or reversing statement).
+- Never print, log, or commit connection strings or credentials; redact sensitive values in query results you report.
 - Bind data values through the driver. Never concatenate untrusted input into SQL.
 - Parameters cannot safely stand in for identifiers or keywords; map dynamic identifiers and sort choices through a strict allowlist.
 - Use a least-privilege database identity and preserve tenant and authorization predicates.
-- Never execute destructive or production SQL without explicit authorization, exact target verification, and an appropriate recovery plan.
 - Avoid `SELECT *` in stable application contracts and joins; make schema dependencies visible.
 
 ## Relational semantics
@@ -49,10 +51,19 @@ Keep transactions short, acquire locks in consistent order, and do not hold them
 
 Use CTEs, derived tables, or views to clarify distinct logical stages, while checking version-specific materialization behavior. Comment the reason for non-obvious constructs, not syntax. Prefer engine-supported, portable constructs when portability is required; otherwise use the chosen dialect explicitly.
 
-Inspect plans for high-impact statements using realistic bind values and data. An index is not a substitute for correct predicates and cardinality. Measure round trips and transferred rows from the application as well as server execution.
+Inspect plans for high-impact statements using realistic bind values and data. An index is not a substitute for correct predicates and cardinality; for tuning slow statements or choosing indexes, use `query-performance`. Measure round trips and transferred rows from the application as well as server execution.
 
-## Verification and output
+## Verification
 
-Test empty sets, nulls, duplicates, boundary values, time zones, large cardinalities, concurrent conflicts, authorization isolation, and rollback. For mutations, verify both selected and excluded rows.
+Run statements against a disposable database (local container, test fixture, or a throwaway copy) on the same engine and version, seeded with small hand-built fixtures whose correct answer you know:
 
-Report the intended result and row grain, engine/version assumptions, transaction and isolation behavior, security controls, expected cardinality, plan evidence where relevant, tests performed, and any operational prerequisites.
+- Include rows that exercise empty input, NULLs in join keys, filter columns, and aggregates, duplicate join keys, ties in ordering, boundary dates and time zones, and other tenants' data that must be excluded.
+- Compare the result against the expected rows and row grain; check `COUNT(*)` before and after joins to catch multiplication.
+- For mutations, run inside an explicit transaction: execute, inspect the affected-row count and a `SELECT` of changed and excluded rows, then `ROLLBACK`. Commit only on a disposable database or with authorization, and only when the count matches expectation.
+- Run concurrent sessions for upserts and conditional updates to confirm conflict behavior and retry handling.
+- Run `EXPLAIN` for high-impact statements with realistic bind values; plan modes that execute the statement (such as `EXPLAIN ANALYZE`) run writes for real, so use them on writes only inside a rolled-back transaction on a disposable database.
+- Run the project's own tests that cover the query.
+
+## Report
+
+Report the intended result and row grain, engine/version assumptions, transaction and isolation behavior, security controls, expected cardinality, plan evidence where relevant, and any operational prerequisites. List checks actually run (with database, affected-row counts, and results) separately from checks not run or only recommended. State whether any statement was executed against a non-disposable database and on whose authorization. Never claim a statement was tested if it was not run.

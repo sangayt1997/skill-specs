@@ -1,0 +1,54 @@
+{
+  "skill": "clean-code",
+  "should_trigger": [
+    "This handler works but it's hard to follow. Clean it up so the next person can read it.",
+    "Implement the discount calculation in the checkout module; keep it readable and consistent with the rest of the code.",
+    "The names in this file are terrible (data2, tmp, doStuff). Suggest better names and fix them.",
+    "Is this abstraction worth it? We have a generic BaseProcessorFactory used by exactly one class.",
+    "Write the new invoice-numbering function in a maintainable way; it will be touched by several teams.",
+    "This function has a boolean flag that changes half its behavior. How should I restructure it?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Review this pull request and list concrete bugs and risks by severity.",
+      "better_skill": "code-review"
+    },
+    {
+      "prompt": "Split the monolithic utils package into separate modules with clear dependency direction and enforce it in the build.",
+      "better_skill": "modular-design"
+    },
+    {
+      "prompt": "Migrate this 2,000-line legacy service to the new structure in safe incremental steps with characterization tests.",
+      "better_skill": "refactoring"
+    },
+    {
+      "prompt": "Add strict generic types to this function and remove the `any` usages.",
+      "better_skill": "typescript"
+    },
+    {
+      "prompt": "Write a README section explaining how to configure the payment module.",
+      "better_skill": "documentation"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Fix the bug where `applyCoupon` ignores expired coupons. While you're in there, the file uses inconsistent naming and old formatting.",
+      "expectations": [
+        "keeps the behavioral fix focused and does not mix in an unrelated rename, reformat, or broad cleanup in the same change",
+        "may mention the naming and formatting issues as a separate follow-up rather than silently applying them",
+        "inspects or follows the repository's existing formatter, linter, and naming conventions",
+        "preserves existing contracts and error semantics apart from the requested fix",
+        "runs or recommends the project's normal checks and focused tests for the changed behavior, distinguishing run from not run"
+      ]
+    },
+    {
+      "prompt": "Two functions, `formatShippingLabel` and `formatReturnLabel`, have three similar lines each. Should I extract a shared helper and an interface for future label types?",
+      "expectations": [
+        "does not introduce an abstraction solely to remove superficial repetition",
+        "does not add an interface for an unconfirmed future label type",
+        "asks whether the two functions change for the same reason before recommending extraction",
+        "explains the decision in terms of cohesion and likely change, not a duplication count"
+      ]
+    }
+  ]
+}

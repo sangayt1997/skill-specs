@@ -1,0 +1,55 @@
+{
+  "skill": "code-review",
+  "should_trigger": [
+    "Can you review my PR before I merge it? It's the branch `feat/tenant-billing`.",
+    "Look over the uncommitted changes and tell me if anything is wrong.",
+    "Do a careful review of this diff that adds a bulk-delete endpoint.",
+    "Is this change safe to ship? I touched the payment retry logic.",
+    "Give me a second pair of eyes on this migration and the code that uses it.",
+    "Audit src/auth for problems; I want findings, not fixes."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "The tests started failing after my last commit with a null pointer in OrderService. Find the cause and fix it.",
+      "better_skill": "debugging"
+    },
+    {
+      "prompt": "Clean up this module: better names, smaller functions, and remove dead code.",
+      "better_skill": "refactoring"
+    },
+    {
+      "prompt": "Threat-model our new file-upload feature and list attack paths before we build it.",
+      "better_skill": "threat-modeling"
+    },
+    {
+      "prompt": "Write unit tests for the pricing calculator.",
+      "better_skill": "unit-testing"
+    },
+    {
+      "prompt": "Run our dependency audit and decide which vulnerable packages to upgrade.",
+      "better_skill": "dependency-security"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Review this diff: a new `PATCH /projects/:id` handler loads the project by ID from the request and updates it after checking the user is logged in. Tests only cover the happy path.",
+      "expectations": [
+        "leads with findings ordered by severity rather than a summary of the change",
+        "flags the missing ownership or tenant check as a high or critical finding with a file and line location, the triggering condition, and the consequence",
+        "notes the gap in failure-path or authorization tests as a separate finding",
+        "includes a validation section that distinguishes checks that were run from those not run",
+        "includes residual risk or assumptions, such as whether the endpoint is reachable by ordinary users",
+        "does not modify the code, since only a review was requested"
+      ]
+    },
+    {
+      "prompt": "Please review this small PR that renames a private helper and updates its two callers. Everything looks fine to me.",
+      "expectations": [
+        "states directly that there are no actionable findings if none are found, rather than manufacturing issues",
+        "does not raise style-only preferences as blocking when the repository has no governing rule",
+        "still reports validation limits and residual risk",
+        "checks callers of the renamed helper rather than only the changed lines"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "skill": "database-design",
+  "should_trigger": [
+    "Design the schema for a multi-tenant invoicing app: customers, invoices, line items, payments.",
+    "Should I use a polymorphic `commentable_type` column or separate join tables?",
+    "How should I model money and currencies in Postgres?",
+    "Review this ERD before we build it.",
+    "we need soft delete on users but emails must stay unique. how do we model that",
+    "Is it OK to denormalize order totals onto the orders table?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Add a NOT NULL column to a 200M-row table without downtime.",
+      "better_skill": "migrations"
+    },
+    {
+      "prompt": "This dashboard query does a sequential scan and takes 12s. Fix it.",
+      "better_skill": "query-performance"
+    },
+    {
+      "prompt": "Write a SQL query for monthly revenue per customer with a running total.",
+      "better_skill": "sql"
+    },
+    {
+      "prompt": "Which index should I add for WHERE tenant_id = ? AND created_at > ? ORDER BY created_at?",
+      "better_skill": "query-performance"
+    },
+    {
+      "prompt": "Design the REST resources for our invoicing API.",
+      "better_skill": "api-design"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Design the Postgres schema for a multi-tenant subscription billing system with plans, subscriptions, invoices, and payments.",
+      "expectations": [
+        "inspects or asks for the engine version, migration tooling, and existing conventions",
+        "enforces invariants with database constraints (unique, foreign key, check) rather than only application validation",
+        "uses exact numeric types for money with explicit currency, and timezone-aware timestamps",
+        "makes the tenant boundary explicit in keys, foreign keys, and uniqueness",
+        "chooses referential actions (restrict/cascade/set null) deliberately with justification",
+        "derives indexes from stated access patterns after logical design"
+      ]
+    }
+  ]
+}

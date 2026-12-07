@@ -1,11 +1,11 @@
 ---
 name: deployment
-description: Plan, automate, execute, or review safe repeatable application deployments with immutable artifacts, compatibility, progressive exposure, health verification, rollback or roll-forward, and auditability. Apply to release changes; external deployment requires explicit target authorization.
+description: Plan, automate, execute, or review application releases: immutable artifacts, rollout strategy (rolling, blue-green, canary), version compatibility, readiness and health verification, rollback or roll-forward, and auditability. Use when shipping a build to an environment or judging rollback safety; external deployment requires explicit target authorization. Not for pipeline authoring (use `ci-cd`), coordinating a live outage (use `incident-response`), provisioning infrastructure (use `infrastructure-as-code`), or schema change sequencing (use `migrations`).
 ---
 
 # Deployment
 
-Release a known artifact while limiting blast radius and preserving a credible recovery path.
+Release a known artifact while limiting blast radius and preserving a credible recovery path. If a release turns into a live outage, switch to `incident-response` for coordination.
 
 ## Before deployment
 
@@ -17,7 +17,7 @@ Release a known artifact while limiting blast radius and preserving a credible r
 
 ## Guardrails
 
-- Never deploy, scale, change traffic, or mutate a shared environment without explicit authorization for that target.
+- MUST NOT deploy, roll back, scale, change traffic, or mutate a shared environment without explicit authorization for that target.
 - Promote the tested immutable artifact; do not rebuild or patch it manually in production.
 - Do not use process liveness alone as readiness or business health.
 - Do not combine unrelated risky changes when independent rollback is valuable.
@@ -42,10 +42,21 @@ Monitor user-facing success, error rate, latency, saturation, queue lag, resourc
 
 Pause or abort on predefined thresholds. Avoid repeatedly restarting a bad rollout. If rollback is unsafe, halt exposure and execute the prepared roll-forward or feature-disable plan.
 
-## Recovery and verification
+## Recovery
 
 Rollback must identify the exact prior artifact and compatible configuration. Test recovery procedures before relying on them. Backups are useful only with verified restoration and acceptable recovery time/data loss.
 
-After rollout, run smoke and synthetic checks, validate critical data paths, confirm all intended instances and migrations, monitor through the agreed window, and retain audit evidence. Clean obsolete resources only after recovery windows expire.
+Clean obsolete resources only after recovery windows expire.
 
-Report artifact and target, authorization, compatibility analysis, strategy and increments, health signals and thresholds, result, rollback/roll-forward readiness, configuration/database changes, and follow-up observations.
+## Verification
+
+Run what the environment and authorization allow; record each command and its result.
+
+- **Before**: confirm the artifact digest to deploy matches the one that passed CI (registry digest vs. pipeline record); render or dry-run manifests/config for the target (for example `kubectl diff`, `helm diff`, `terraform plan`, platform preview) and confirm required config keys and secrets references resolve.
+- **During**: watch rollout status until every intended instance runs the new version (for example `kubectl rollout status`, platform release status); compare error rate, latency, and saturation against the pre-deploy baseline at each increment.
+- **After**: run smoke and synthetic checks against the real endpoint, exercise critical data paths (a write and read-back where safe), confirm migrations completed, and verify the version/build identifier the service reports.
+- **Recovery**: confirm the exact prior artifact and config are still available, and that the rollback command or roll-forward plan was tested (or say it was not).
+
+## Report
+
+Hand back artifact and target, authorization received, compatibility analysis, strategy and increments, health signals and thresholds, result, rollback/roll-forward readiness, configuration/database changes, and follow-up observations. Separate checks actually run (with observed results and timestamps) from checks not run, still pending within the observation window, or only recommended. Never report a deployment as healthy based on checks that were not performed.

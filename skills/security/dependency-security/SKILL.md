@@ -1,6 +1,6 @@
 ---
 name: dependency-security
-description: Add, update, audit, replace, or remove third-party packages, build tools, actions, images, and transitive components using provenance, least dependency, vulnerability reachability, lockfiles, SBOMs, and controlled updates. Apply when software-supply-chain trust or component risk is material.
+description: Add, update, audit, replace, or remove third-party packages, build tools, CI actions, and images with supply-chain safeguards: package vetting and typosquatting, lockfiles, vulnerability triage and reachability (npm audit, pip-audit, Dependabot), pinning, SBOMs, provenance, and licenses. Use when choosing a new package, triaging vulnerability alerts, or reviewing dependency bumps. Not for Dockerfile hardening (use `docker`), pipeline permissions (use `ci-cd`), or code-level flaws (use `secure-coding`).
 ---
 
 # Dependency Security
@@ -23,6 +23,8 @@ Minimize trusted third-party code and keep every accepted component identifiable
 - A package name, download count, score, signature, or clean scanner result is not sufficient trust evidence alone.
 - Do not blindly apply breaking upgrades or generated lockfile changes without reviewing behavior and tests.
 - Preserve licenses and notices; flag incompatible or unclear terms rather than guessing.
+- MUST NOT publish packages, change registry or publisher settings, rotate or create registry tokens, or dismiss security alerts without explicit user authorization for that specific action.
+- Never print, log, or commit registry tokens or `.npmrc`/`pip.conf` credentials.
 
 ## Evaluate trust and necessity
 
@@ -50,4 +52,15 @@ Protect registries and publisher accounts with strong authentication and minimal
 
 Monitor new advisories, yanked releases, ownership changes, and end-of-life status. Define supported response and disclosure processes. Remove unused dependencies fully, including transitive overrides, configuration, licenses, caches, and credentials.
 
-Report components and scope, trust/provenance evidence, dependency graph changes, advisories and reachability, chosen remediation, license findings, tests/scans run, exception expiry, and residual supply-chain risk.
+## Verification
+
+- Run the ecosystem's audit tool on the resolved lockfile before and after the change (for example `npm audit`, `pnpm audit`, `pip-audit`, `cargo audit`, `govulncheck`, or the project's configured scanner) and compare findings by advisory ID.
+- Diff the lockfile and list every added, removed, or version-changed transitive package; flag new install scripts or native binaries.
+- Run a frozen/immutable install from a clean cache (for example `npm ci`) to prove the lockfile is complete and consistent.
+- For reachability claims, cite the call path or show the affected function is not imported; otherwise mark reachability unknown.
+- Run the project's test suite, build, and type checks after upgrades.
+- Run the project's license checker if one exists, or inspect the new packages' license fields.
+
+## Report
+
+Report components and scope, trust/provenance evidence, dependency graph changes, advisories and reachability, chosen remediation, license findings, exception expiry, and residual supply-chain risk. List scans, installs, and tests actually run (with tool versions and results) separately from checks not run or only recommended; never claim a vulnerability is unreachable or fixed without evidence.

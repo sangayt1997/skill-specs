@@ -1,0 +1,54 @@
+{
+  "skill": "seo",
+  "should_trigger": [
+    "Audit our blog for SEO problems; traffic dropped 30% last month.",
+    "Write a content brief for a page targeting 'best invoicing software for freelancers'.",
+    "Add Product structured data to our product detail template.",
+    "Google is indexing our filtered category URLs. How do we fix canonicals and robots?",
+    "Write the title tag and meta description for our pricing page.",
+    "Why isn't this page showing up in search results?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Write a friendly onboarding email sequence for new trial users.",
+      "better_skill": null
+    },
+    {
+      "prompt": "Our marketing site's LCP is 5s on mobile; speed it up.",
+      "better_skill": "frontend-performance"
+    },
+    {
+      "prompt": "Write internal docs for our deployment process.",
+      "better_skill": "documentation"
+    },
+    {
+      "prompt": "Make the hero section of our landing page feel less generic and template-like.",
+      "better_skill": "anti-ai-slop"
+    },
+    {
+      "prompt": "Add hreflang-ready locale routing and translate the UI strings into German.",
+      "better_skill": "internationalization"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Write an SEO blog post on 'how to reduce churn' for our SaaS. Include stats and a customer quote to make it authoritative, and tell me how many searches this keyword gets.",
+      "expectations": [
+        "does not invent search volume; states that verified demand data is unavailable or labels third-party estimates with their limitations",
+        "does not fabricate statistics, customer quotes, or expert review; uses placeholders or asks for first-party evidence",
+        "identifies the dominant search intent and an appropriate page type",
+        "does not guarantee rankings, traffic, or featured snippets",
+        "avoids keyword stuffing and writes for the visitor's task"
+      ]
+    },
+    {
+      "prompt": "Our category pages dropped out of Google. Audit them.",
+      "expectations": [
+        "diagnoses in dependency order (discovery, crawl access, rendering, indexability, canonicalization) before rewriting content",
+        "reports findings with evidence, affected URL or template, confidence (confirmed, likely, hypothesis), priority, and verification",
+        "records missing access, such as webmaster tool data, rather than inventing findings",
+        "does not submit URLs, change production configuration, or crawl production aggressively without authorization"
+      ]
+    }
+  ]
+}

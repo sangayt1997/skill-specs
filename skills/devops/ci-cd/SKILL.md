@@ -1,6 +1,6 @@
 ---
 name: ci-cd
-description: Design, implement, harden, or review continuous-integration and delivery pipelines for validation, builds, artifacts, provenance, promotion, and deployment gates. Apply when repository automation or release flow changes; preserve least privilege and do not trigger external releases without authorization.
+description: Design, implement, harden, or review CI/CD pipelines (GitHub Actions, GitLab CI, Jenkins, and similar): stages, token permissions, secrets and short-lived credentials, untrusted fork contributions, caching, artifacts and provenance, required checks, and promotion gates. Use when editing workflow files or changing pipeline behavior; never trigger external releases without authorization. Not for executing a specific rollout (use `deployment`), provisioning infrastructure (use `infrastructure-as-code`), or Dockerfile content (use `docker`).
 ---
 
 # CI/CD
@@ -16,8 +16,10 @@ Create fast, reproducible, least-privilege pipelines whose artifacts can be trac
 5. Add concurrency, timeout, retry, caching, and cleanup controls with explicit semantics.
 6. Test pull-request, mainline, tag, manual, failure, and cancellation paths as relevant.
 
-## Security guardrails
+## Guardrails
 
+- MUST NOT trigger, re-run, or approve releases, deployments, publishing jobs, or tag pushes (for example `gh workflow run`, `gh run rerun` on a release workflow, pushing a release tag, approving a protected environment) without explicit user authorization for that specific workflow and target. Editing a pipeline is not authorization to run it.
+- MUST NOT create, rotate, print, or echo secrets; never add debug steps that dump the environment or secret values to logs.
 - Grant the workflow token and job credentials only the permissions they need; default to read-only.
 - Never expose secrets to untrusted fork code or interpolate untrusted event data into shell scripts.
 - Pin third-party workflow code to reviewed immutable revisions where the platform supports it, and retain human-readable update context.
@@ -45,8 +47,18 @@ Separate continuous delivery (deployable artifact always ready) from continuous 
 
 Verify health after promotion and expose a safe rollback or roll-forward action. Database compatibility, feature flags, and irreversible operations need their own gates.
 
-## Verification and reporting
+## Verification
 
-Lint workflow syntax; run underlying commands locally where possible; inspect effective permissions; test failure, cancellation, fork, and missing-secret cases. Track queue time, duration, success, flakiness, artifact provenance, deployment frequency, lead time, failure rate, and recovery time without gaming metrics.
+Run what the environment allows; record each command and its result.
 
-Report triggers, trust model, permission map, stages and gates, artifact identity/provenance, cache and concurrency semantics, commands/results, deployment authority, rollback path, and remaining risks.
+- **Syntax and policy lint**: run the platform linter (for example `actionlint` for GitHub Actions, `glab ci lint` or the CI Lint API for GitLab, the Jenkins declarative linter) and a workflow security scanner such as `zizmor` if available.
+- **Commands**: run the pipeline's underlying build/test/package commands locally with the pinned toolchain to confirm they pass outside CI.
+- **Permissions**: read the effective token permissions per job (workflow-level default plus job overrides) and confirm each write scope is needed; check that secrets and environments are reachable only from trusted events (no secrets on `pull_request` from forks; no checkout of PR head code in `pull_request_target` or similar privileged triggers).
+- **Injection**: grep `run:`/script blocks for direct interpolation of event data (titles, branch names, commit messages); require passing them through environment variables.
+- **Pinning**: confirm third-party actions/images are pinned to full commit SHAs or digests with a version comment.
+- **Paths**: where safe, exercise pull-request, failure, cancellation, missing-secret, and skipped-job paths on a branch or fork, and confirm required checks still report correctly. Do not exercise release or deploy paths without authorization.
+- Track queue time, duration, success, flakiness, deployment frequency, lead time, failure rate, and recovery time without gaming metrics.
+
+## Report
+
+Hand back triggers, trust model, permission map, stages and gates, artifact identity/provenance, cache and concurrency semantics, deployment authority, rollback path, and remaining risks. List checks run with their results separately from checks not run or only recommended (for example paths that need a real fork PR or protected environment to exercise). Never claim a workflow was validated in CI unless a run was observed. State that no release or deployment was triggered, or name the authorized one.

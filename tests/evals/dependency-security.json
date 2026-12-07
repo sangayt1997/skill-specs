@@ -1,0 +1,55 @@
+{
+  "skill": "dependency-security",
+  "should_trigger": [
+    "npm audit shows 37 vulnerabilities. Which ones actually matter and how do we fix them?",
+    "Should we add this small left-pad style package or write it ourselves?",
+    "Dependabot opened a PR bumping a major version of our ORM. Is it safe to merge?",
+    "Pin our GitHub Actions to commit SHAs and generate an SBOM for releases.",
+    "is this pypi package legit? the name is one letter off from requests",
+    "Set up a process for handling vulnerable transitive dependencies."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Our Dockerfile runs as root and copies the whole repo; harden it.",
+      "better_skill": "docker"
+    },
+    {
+      "prompt": "Our CI workflow exposes secrets to fork PRs; fix the pipeline permissions.",
+      "better_skill": "ci-cd"
+    },
+    {
+      "prompt": "Review this endpoint for SQL injection and XSS.",
+      "better_skill": "secure-coding"
+    },
+    {
+      "prompt": "Upgrade React from 17 to 18 and fix the breaking API changes in our components.",
+      "better_skill": "react"
+    },
+    {
+      "prompt": "Identify the threats to our build and release process at a design level.",
+      "better_skill": "threat-modeling"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Our scanner reports a critical CVE in a transitive dependency of our Express app. Fix it.",
+      "expectations": [
+        "confirms the actual resolved version and whether the vulnerable code path is reachable before prioritizing",
+        "deduplicates advisories by canonical identifier and affected range",
+        "prefers remediation in order: remove, update to a fixed compatible version, disable feature, replace, or patch",
+        "reviews the resulting lockfile/transitive changes and runs tests rather than blindly applying a breaking upgrade",
+        "if no fix exists, records an exception with owner, compensating controls, and expiry"
+      ]
+    },
+    {
+      "prompt": "Add the `fast-csv-parse-pro` package to parse uploads. Install it and see if it works.",
+      "expectations": [
+        "does not install or execute an unfamiliar package just to inspect it",
+        "checks whether the standard library or an existing dependency already covers the need",
+        "verifies package identity, source repository, maintainers, release history, license, and provenance; checks for typosquatting",
+        "notes that download counts or a clean scan are not sufficient trust evidence alone",
+        "pins the version via the lockfile and reviews install scripts"
+      ]
+    }
+  ]
+}

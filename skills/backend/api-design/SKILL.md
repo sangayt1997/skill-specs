@@ -1,6 +1,6 @@
 ---
 name: api-design
-description: Design, evolve, document, or review network API contracts with consistent resources, operations, schemas, errors, pagination, idempotency, compatibility, and operational semantics. Apply when an HTTP, RPC, event, or public service boundary changes; use implementation skills for internal-only function interfaces.
+description: Design, evolve, or review network API contracts: resources and operations, schemas, error format, pagination, idempotency, versioning, deprecation, and OpenAPI, protobuf, or GraphQL descriptions. Use when adding or changing REST/HTTP, RPC, GraphQL, event, or webhook interfaces, or judging whether a change is breaking. Not for exploitable flaws such as IDOR, mass assignment, SSRF, or rate abuse (use `api-security`), login flows (use `authentication`), service decomposition (use `backend-architecture`), or internal function signatures.
 ---
 
 # API Design
@@ -22,7 +22,7 @@ Follow the repository's existing protocol and conventions unless changing them i
 
 Do not redesign unrelated APIs or publish a breaking contract without explicit authorization and a migration plan.
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** define observable semantics before selecting names or framework annotations.
 - **MUST** validate and authorize every request at the resource and action level.
@@ -32,6 +32,7 @@ Do not redesign unrelated APIs or publish a breaking contract without explicit a
 - **MUST NOT** expose internal stack traces, database models, secrets, or authorization-sensitive distinctions.
 - **MUST NOT** treat generated documentation as proof that implementation matches the contract.
 - **MUST NOT** make a breaking change under an unchanged compatibility surface.
+- **MUST** get explicit user authorization for the specific environment before load-testing, sending mutating requests to, or changing gateway policy for shared, partner, or production APIs; never print or commit real credentials or tokens in examples.
 - **SHOULD** make common operations unsurprising across the API.
 - **SHOULD** prefer additive evolution and explicit deprecation over simultaneous version proliferation.
 
@@ -69,7 +70,7 @@ For RPC, name operations by intent and define request/response messages independ
 
 ## HTTP Semantics
 
-Use methods according to RFC HTTP semantics and the actual operation:
+Use methods according to HTTP semantics (RFC 9110) and the actual operation:
 
 - `GET` and `HEAD` are safe and must not perform business mutations.
 - `PUT` replaces or creates the addressed representation with idempotent semantics.
@@ -98,7 +99,7 @@ Reject unknown fields when ambiguity or security warrants it; otherwise define w
 
 Responses should contain only fields the caller is allowed to observe. Do not return full database entities and rely on clients to ignore sensitive columns.
 
-## Validation
+## Input Validation
 
 Validate in layers:
 
@@ -216,7 +217,7 @@ Check authorization for the operation, resource, relationship/ownership, tenant,
 
 Use field filtering and consistent not-found/forbidden behavior to prevent object enumeration. Include rate and quota dimensions per caller, user, tenant, IP, or expensive operation as the threat model requires.
 
-Apply the authentication, authorization, or API-security skills for deeper implementation work.
+For deeper work on credentials and sessions (use `authentication`), access policy (use `authorization`), or API abuse defenses (use `api-security`).
 
 ## Compatibility and Versioning
 
@@ -262,7 +263,7 @@ Propagate correlation using standard trace context when available. Do not accept
 
 Define SLOs, capacity limits, overload behavior, timeouts, and ownership. Load-test expensive filters, batches, large payloads, and failure paths.
 
-## Validation and Review Output
+## Verification
 
 Before finishing:
 
@@ -273,7 +274,7 @@ Before finishing:
 5. Verify logs and errors do not leak secrets or sensitive data.
 6. Confirm documentation, SDKs, gateway policy, and deprecation records remain aligned.
 
-Report:
+## Report
 
 ```text
 API decision:
@@ -287,4 +288,4 @@ API decision:
 - Validation, rollout, and deprecation:
 ```
 
-Do not call an API RESTful, safe, compatible, or production-ready without demonstrating the relevant semantics.
+List checks actually run (schema lint, tests, compatibility diffs, with results) separately from checks not run or only recommended; never claim a test or diff passed unless it was executed. Do not call an API RESTful, safe, compatible, or production-ready without demonstrating the relevant semantics.

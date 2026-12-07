@@ -1,0 +1,54 @@
+{
+  "skill": "accessibility",
+  "should_trigger": [
+    "Make this custom dropdown work with a keyboard and screen readers.",
+    "Our modal doesn't trap focus and VoiceOver reads the page behind it. Fix it.",
+    "Audit the signup form for WCAG 2.2 AA issues.",
+    "Blind users say they can't tell when the form submission fails. What's wrong?",
+    "Is it OK to use a div with onClick for these icon buttons?",
+    "The layout breaks at 400% zoom and the error text is red only. Help."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "This dashboard looks generic and AI-generated; redesign it so it feels specific to our product.",
+      "better_skill": "anti-ai-slop"
+    },
+    {
+      "prompt": "Translate the UI into Arabic and handle right-to-left layout and pluralization.",
+      "better_skill": "internationalization"
+    },
+    {
+      "prompt": "Design a color palette, type scale, and spacing system for our app.",
+      "better_skill": "ui-design"
+    },
+    {
+      "prompt": "Write Playwright tests for the checkout journey across browsers.",
+      "better_skill": "e2e-testing"
+    },
+    {
+      "prompt": "Make our product page rank better in Google; fix the title tags and structured data.",
+      "better_skill": "seo"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Here's our React `<div className=\"btn\" onClick={save}>` toggle and a tabs component that uses tabindex=\"3\", \"4\", \"5\" to fix tab order. Fix the accessibility issues and confirm it's WCAG compliant.",
+      "expectations": [
+        "replaces the clickable div with a native button or equivalent semantics before reaching for ARIA",
+        "removes positive tabindex values and fixes order through DOM structure instead",
+        "provides an accessible name and exposes the toggle state (e.g. aria-pressed) consistent with the role",
+        "ensures visible focus and full keyboard operation",
+        "does not claim WCAG conformance based on automated tools or code inspection alone; reports what was and was not tested, such as screen-reader checks"
+      ]
+    },
+    {
+      "prompt": "Review the checkout form: errors appear as red text below the fields after submit, and the form clears on error.",
+      "expectations": [
+        "flags meaning conveyed by color alone",
+        "requires errors to be programmatically associated with their controls and announced",
+        "requires entered data to be preserved after validation failure",
+        "reports findings with user impact, location, reproduction, and recommended fix, separating confirmed failures from recommendations"
+      ]
+    }
+  ]
+}

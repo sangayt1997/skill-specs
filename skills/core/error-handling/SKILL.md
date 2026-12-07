@@ -1,6 +1,6 @@
 ---
 name: error-handling
-description: Design and implement predictable failure semantics across functions, processes, APIs, jobs, user interfaces, and distributed workflows. Apply when defining, propagating, translating, recovering from, observing, or testing errors without hiding failures or leaking sensitive details.
+description: Design and implement predictable failure semantics across functions, processes, APIs, jobs, user interfaces, and workflows: error types, propagation, translation, retries and backoff, timeouts, fallbacks, partial-failure cleanup, and user-facing messages without leaking internals. Use when defining how code fails or recovers. Not for root-causing a specific bug (use `debugging`), alerting and dashboards (use `observability`), or cross-service consistency (use `distributed-systems`).
 ---
 
 # Error Handling
@@ -40,7 +40,7 @@ Use categories appropriate to the domain. Common distinctions include:
 
 Do not classify solely from a low-level type or message. The same transport error may be transient before a commit, ambiguous during a commit, or irrelevant after a durable result was recorded.
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** preserve correctness, authorization, transactionality, idempotency, data integrity, and cleanup when handling failure.
 - **MUST** make it possible to distinguish success, expected rejection, cancellation, and unexpected system failure when callers need different actions.
@@ -206,7 +206,7 @@ Test at the level that owns each contract:
 
 Use deterministic clocks, schedulers, and fault injection when the project supports them. Avoid tests that merely assert an exception occurred; verify its type or code, relevant context, side effects, and caller-visible outcome.
 
-## Validation and Reporting
+## Verification
 
 Before finishing an error-handling change:
 
@@ -217,4 +217,6 @@ Before finishing an error-handling change:
 5. Run focused tests, then integration or end-to-end tests for changed boundaries.
 6. Review retry and fallback behavior under sustained dependency failure, not only a single injected fault.
 
-Report material changes to public error contracts, retry or timeout policy, partial-success semantics, observability, and compatibility. State untested failure modes and uncertainty directly; do not claim resilience from a happy-path test suite.
+## Report
+
+Report material changes to public error contracts, retry or timeout policy, partial-success semantics, observability, and compatibility. List the failure paths and tests actually run (with results) separately from those not run or only recommended; state untested failure modes and uncertainty directly, and do not claim resilience from a happy-path test suite.

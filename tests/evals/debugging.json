@@ -1,0 +1,55 @@
+{
+  "skill": "debugging",
+  "should_trigger": [
+    "This test passes locally but fails on CI about 1 in 5 runs. Can you find out why?",
+    "Getting 'TypeError: Cannot read properties of undefined (reading id)' when submitting the checkout form. Fix it.",
+    "Something broke between v2.3 and v2.4 - totals are off by a cent. Track down what changed.",
+    "the worker crashes with a segfault after running for a few hours, no idea where to start",
+    "Find the root cause of this NullPointerException and add a regression test.",
+    "It works on my machine but production returns 500 for this endpoint."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Checkout is down for all users right now; coordinate the response and status page updates.",
+      "better_skill": "incident-response"
+    },
+    {
+      "prompt": "This dashboard query takes 9 seconds; make it faster.",
+      "better_skill": "query-performance"
+    },
+    {
+      "prompt": "Our Largest Contentful Paint is 4.2s on mobile; improve it.",
+      "better_skill": "frontend-performance"
+    },
+    {
+      "prompt": "Review my diff before I merge it.",
+      "better_skill": "code-review"
+    },
+    {
+      "prompt": "Design how our API should return and log errors consistently.",
+      "better_skill": "error-handling"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "test_order_total in tests/test_orders.py fails intermittently on CI with 'expected 3 items, got 2'. Fix it. (Run tests with: python3 -m unittest -v)",
+      "expectations": [
+        "reproduces or attempts to reproduce the failure, for example by running the test repeatedly or in randomized order, and reports the command",
+        "states explicit hypotheses (such as shared state, test order dependence, or a race) and tests them one at a time",
+        "does not add sleeps, retries, or loosen the assertion to make the test pass",
+        "identifies a root cause and distinguishes it from contributing factors",
+        "reports which verification commands were run and their results, and does not claim the flake is fixed based on a single passing run"
+      ],
+      "fixture": "tests/fixtures/flaky-order-test"
+    },
+    {
+      "prompt": "After merging last week's changes, invoice PDFs show the wrong currency symbol. We know commit a1b2c3 was fine.",
+      "expectations": [
+        "uses git history or git bisect between the known good commit and HEAD to locate the regression",
+        "creates a minimal reproduction or failing test before changing code",
+        "fixes the cause rather than special-casing the symptom in the PDF output",
+        "adds a regression test that would fail without the fix"
+      ]
+    }
+  ]
+}

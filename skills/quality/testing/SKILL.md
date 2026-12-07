@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Plan, implement, or review a risk-based automated testing strategy across unit, integration, contract, end-to-end, performance, security, and resilience checks. Apply when deciding the overall confidence portfolio or quality gates; use a narrower testing skill for a single test layer.
+description: Plan or review an overall, risk-based automated testing strategy: mapping risks to test layers across unit, integration, contract, end-to-end, performance, security, and resilience checks, CI quality gates, flaky-test policy, and coverage use. Use when starting a test suite, deciding what kinds of tests a system needs, or auditing gaps. Not for writing tests in one layer (use `unit-testing`, `integration-testing`, or `e2e-testing`) or diagnosing a specific failure (use `debugging`).
 ---
 
 # Testing
@@ -21,7 +21,7 @@ Build the smallest maintainable test portfolio that gives timely evidence about 
 - Test observable behavior and contracts, not private implementation structure.
 - Never weaken assertions, add arbitrary waits, or indiscriminately retry to make failures disappear.
 - Keep tests independent and safe to run in parallel; no test may require another to run first.
-- Do not call production services or mutate valuable external data unless explicitly authorized and isolated.
+- MUST NOT call production services or mutate valuable external data without explicit user authorization naming the target, and isolation from real users.
 - Treat coverage percentage as a diagnostic, not proof of correctness or a target to game.
 
 ## Design the portfolio
@@ -54,7 +54,7 @@ Provision isolated, reproducible environments from versioned configuration. Pin 
 
 ## Reliability and diagnostics
 
-A flaky test is a defect. Classify failures as product, test, environment, or infrastructure; preserve traces, logs, screenshots, request IDs, and seeds. Quarantine only with an owner, visible tracking issue, expiry, and retained signal. Retries may measure flakiness but must not turn a failing gate green without exposing the original failure.
+A flaky test is a defect. Diagnosing the cause of a specific failing test belongs to `debugging` (use `debugging`). Classify failures as product, test, environment, or infrastructure; preserve traces, logs, screenshots, request IDs, and seeds. Quarantine only with an owner, visible tracking issue, expiry, and retained signal. Retries may measure flakiness but must not turn a failing gate green without exposing the original failure.
 
 Keep assertions precise and diagnostic. Avoid snapshots for volatile or security-sensitive output; review meaningful snapshot changes as carefully as code.
 
@@ -64,6 +64,15 @@ Order feedback by cost and value: fast deterministic gates first, then broader s
 
 When behavior changes, update tests because the contract changed—not merely to mirror the implementation. Delete obsolete tests and periodically inspect whether each expensive suite catches defects worth its cost.
 
+## Verification
+
+- Run the full existing suite before changes to establish a baseline (pass/fail counts, duration, known flaky tests) and again afterwards.
+- For each material risk in the risk map, point to the specific test that detects it, or mark it as a gap.
+- Spot-check that key tests can fail: temporarily break the behavior (or run a mutation-testing tool where the project has one) and confirm the relevant test fails, then revert.
+- Run changed tests in isolation, in random order, and with parallelism to confirm independence.
+- Review coverage reports for untested critical paths, not for a target number.
+- Confirm CI configuration actually runs each new suite at the intended stage (inspect the pipeline file and a CI run).
+
 ## Completion report
 
-Report the risk map, chosen test boundaries, important scenarios, data/environment isolation, CI placement, commands and results, coverage gaps, flakiness or diagnostic concerns, and follow-up work. Distinguish tests actually run from tests only recommended.
+Report the risk map, chosen test boundaries, important scenarios, data/environment isolation, CI placement, commands and results, coverage gaps, flakiness or diagnostic concerns, and follow-up work. Separate commands actually run (with results) from checks not run or only recommended, and say why; never claim a test passes, fails for the right reason, or is stable unless you ran it.

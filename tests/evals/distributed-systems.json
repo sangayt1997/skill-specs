@@ -1,0 +1,55 @@
+{
+  "skill": "distributed-systems",
+  "should_trigger": [
+    "Our order consumer sometimes processes the same Kafka message twice and double-charges customers. How do we fix this?",
+    "We need to update the inventory DB and publish an OrderPlaced event atomically. What's the right pattern?",
+    "Design leader election for our scheduler so only one instance runs the cron jobs.",
+    "Should we use a saga or two-phase commit for booking flights and hotels across services?",
+    "Our replicas serve stale reads right after a user updates their profile. What consistency options do we have?",
+    "We're using timestamps to order events from different servers and sometimes they're out of order."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Our single Postgres database is hitting CPU limits at peak; plan capacity and the next bottleneck.",
+      "better_skill": "scalability"
+    },
+    {
+      "prompt": "Split our monolith's code into modules with clear boundaries; we're keeping one deployment.",
+      "better_skill": "modular-design"
+    },
+    {
+      "prompt": "Two goroutines in the same process write to a shared map and sometimes panic. Fix it.",
+      "better_skill": "concurrency"
+    },
+    {
+      "prompt": "Design the overall architecture for a new ride-sharing product from requirements.",
+      "better_skill": "system-design"
+    },
+    {
+      "prompt": "Add a Redis cache in front of the product catalog with proper invalidation.",
+      "better_skill": "caching"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "We use RabbitMQ with at-least-once delivery. Our consumer reads a PaymentCaptured message, updates the ledger, then sends an email. Design it so duplicates don't cause problems. The vendor says the client library supports exactly-once.",
+      "expectations": [
+        "does not accept the vendor's exactly-once claim as proof of exactly-once effects",
+        "makes the consumer idempotent using the business operation identity rather than only the transport delivery ID",
+        "acknowledges the message only after the durable ledger effect is committed",
+        "defines deduplication scope, storage, and retention, e.g. an inbox or processed-operation record",
+        "addresses the non-idempotent email side effect and poison-message or dead-letter handling",
+        "states guarantees with explicit scope rather than unqualified 'exactly once' or 'consistent'"
+      ]
+    },
+    {
+      "prompt": "Our team wants to split the monolith into eight microservices with event sourcing to be more reliable. Current traffic is 50 requests per second.",
+      "expectations": [
+        "challenges the proposal and asks for requirements that justify the failure and operational costs",
+        "explains that distribution adds failure modes rather than providing reliability by itself",
+        "recommends keeping work in one process or transactional boundary unless evidence supports splitting",
+        "identifies the system of record and invariant owners if any split is considered"
+      ]
+    }
+  ]
+}

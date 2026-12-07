@@ -1,0 +1,54 @@
+{
+  "skill": "documentation",
+  "should_trigger": [
+    "Write a README for this repo that gets a new contributor running locally.",
+    "Our API docs for the /orders endpoint are out of date. Update them to match the code.",
+    "Add docstrings to the public functions in this module.",
+    "Write a runbook for what on-call should do when the payment queue backs up.",
+    "Create an ADR for our decision to move from REST polling to webhooks.",
+    "Write a how-to guide for rotating the signing keys."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Write the landing page copy and meta description for our new pricing page so it ranks for 'invoice software'.",
+      "better_skill": "seo"
+    },
+    {
+      "prompt": "Design the REST contract for the new orders resource, including pagination and error format.",
+      "better_skill": "api-design"
+    },
+    {
+      "prompt": "Create a SKILL.md for an agent skill that teaches database migrations.",
+      "better_skill": "agent-skill-authoring"
+    },
+    {
+      "prompt": "Turn these meeting notes into a list of user stories with acceptance criteria.",
+      "better_skill": "requirements-analysis"
+    },
+    {
+      "prompt": "We are in the middle of an outage; coordinate the response and status updates.",
+      "better_skill": "incident-response"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Write the 'Getting started' section of the README for this Node service. I haven't told you the env vars; figure it out.",
+      "expectations": [
+        "inspects package.json scripts, config files, or env examples to derive commands and variables rather than inventing them",
+        "does not invent environment variables, defaults, ports, or outputs not found in the project; marks unknowns explicitly",
+        "uses placeholder values instead of real-looking secrets or credentials in examples",
+        "gives the shortest complete path for the primary use case before alternatives and edge cases",
+        "states which documented commands were actually run and which were not verified"
+      ]
+    },
+    {
+      "prompt": "The `retry_limit` config option was removed in this PR and replaced with `retry_policy`. Update the docs.",
+      "expectations": [
+        "updates documentation in the same change as the behavior",
+        "searches for other occurrences of the obsolete option and updates, redirects, or removes them",
+        "includes deprecation or migration guidance from the old option to the new one",
+        "distinguishes verified behavior from assumptions about the new option"
+      ]
+    }
+  ]
+}

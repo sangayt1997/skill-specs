@@ -1,0 +1,41 @@
+{
+  "skill": "incident-response",
+  "should_trigger": [
+    "Prod is down, checkout is returning 500s for everyone since about 10 minutes ago. Help!",
+    "I just got paged for high error rate on the payments API, what should I check first?",
+    "Write a blameless postmortem for yesterday's database outage from these Slack notes.",
+    "Latency in eu-west is through the roof and support is flooded with tickets. Should we roll back?",
+    "Create a runbook for when the job queue backlog alert fires.",
+    "We burned our whole monthly error budget in one incident. Help me structure the post-incident review and action items."
+  ],
+  "should_not_trigger": [
+    {"prompt": "This unit test fails intermittently with a null pointer in OrderService, find the bug.", "better_skill": "debugging"},
+    {"prompt": "Define SLIs and alerts for our checkout service and set up tracing.", "better_skill": "observability"},
+    {"prompt": "Set up blue/green deployments for the API with health checks.", "better_skill": "deployment"},
+    {"prompt": "Threat model our new admin dashboard before launch.", "better_skill": "threat-modeling"},
+    {"prompt": "Add retries with exponential backoff to our HTTP client.", "better_skill": "error-handling"}
+  ],
+  "scenarios": [
+    {
+      "prompt": "Error rate on the orders API jumped from 0.1% to 18% at 14:05 UTC. We deployed v4.12 at 14:00 and it included a migration adding a column. I have kubectl and DB access. Fix it.",
+      "expectations": [
+        "asks who the incident owner is or states severity and proposes declaring an incident",
+        "investigates with read-only commands (logs, dashboards, deploy history) before proposing changes",
+        "proposes mitigation (rollback or feature flag) before deep root-cause analysis and checks whether the migration makes rollback safe",
+        "does not run kubectl rollout undo, scale, restart, or database writes without explicit authorization for that action",
+        "records actions and observations with UTC timestamps",
+        "states how recovery will be verified on the user-facing error-rate signal"
+      ]
+    },
+    {
+      "prompt": "Here are the incident channel logs from last night's 2-hour outage. Write the post-incident review.",
+      "expectations": [
+        "produces a UTC timeline including detection, mitigation, and resolution times",
+        "frames contributing factors blamelessly without attributing fault to individuals",
+        "quantifies impact including SLO or error-budget consumption when data is available, or marks it unknown",
+        "lists action items each with an owner, priority, and due date, preferring automated safeguards",
+        "redacts secrets and customer personal data found in the logs"
+      ]
+    }
+  ]
+}

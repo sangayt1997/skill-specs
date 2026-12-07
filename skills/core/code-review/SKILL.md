@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review proposed or existing code for concrete correctness, security, reliability, performance, maintainability, testing, and operational risks. Apply when an evidence-backed assessment is requested; report prioritized findings without modifying code unless a fix is also requested.
+description: Review a diff, pull request, branch, or existing code for concrete correctness, security, reliability, performance, maintainability, and test risks, reporting severity-ordered, evidence-backed findings with locations and the validation performed. Use when asked to review, check before merge, or audit code. Review-only unless fixes are requested. Not for finding the cause of a known failure (use `debugging`), design-time threat analysis (use `threat-modeling`), or preparing commits and PRs (use `git-workflow`).
 ---
 
 # Code Review
@@ -37,7 +37,7 @@ Use a risk-first sequence:
 
 If a foundational design issue invalidates much of the implementation, report it early rather than producing dozens of downstream comments that the redesign would eliminate.
 
-## Review Standard
+## Review Standard and Guardrails
 
 - **MUST** identify a concrete failure mode, violated contract, or material maintenance risk before presenting a blocking finding.
 - **MUST** distinguish defects introduced by the change from relevant pre-existing problems.
@@ -45,6 +45,9 @@ If a foundational design issue invalidates much of the implementation, report it
 - **MUST** treat security, privacy, concurrency, accessibility, internationalization, cryptography, and domain-specific correctness as specialist areas; request or recommend qualified review when confidence is insufficient.
 - **MUST NOT** approve or reject based on personal style when the repository has no governing rule and multiple choices are sound.
 - **MUST NOT** report hypothetical issues without showing the reachable condition that makes them credible.
+- **MUST NOT** edit files, push, comment on or approve a pull request, or trigger external actions unless the user explicitly authorizes that action for the specific target.
+- **MUST NOT** echo full secrets, credentials, or personal data found in the code into the review; cite the location and a redacted form, and recommend rotation when exposure is real.
+- **MUST NOT** claim checks or tests were run when they were not.
 - **MUST NOT** assume passing tests prove correctness or failing tools prove the implementation is wrong without interpreting the result.
 - **SHOULD** favor approval when the change clearly improves or preserves overall code health and remaining concerns are non-blocking.
 - **SHOULD** keep findings focused on the changed scope; label optional improvements explicitly.
@@ -144,6 +147,8 @@ Review whether tests:
 
 Check that removed or changed behavior has corresponding test updates and that snapshots or golden files were reviewed semantically rather than accepted blindly. If tests cannot be run, state that limitation instead of implying they passed.
 
+Verify your own findings before reporting them: run the repository's linter, type checker, and the focused tests for the changed area when available and affordable; reproduce a suspected defect with a failing test, script, or concrete input trace when practical; and re-read the cited lines against the final diff so locations and claims are accurate. Hand off work outside review scope: design-level security analysis (use `threat-modeling`); diagnosing a known failure (use `debugging`).
+
 ## Documentation and Change Completeness
 
 Require documentation when the change affects how users or maintainers build, configure, call, deploy, operate, troubleshoot, or migrate the system.
@@ -181,7 +186,7 @@ When a review conversation reveals information future maintainers need, request 
 
 If disagreement remains, identify the disputed requirement or trade-off, gather evidence, and escalate through the project's ownership process rather than repeating opinions.
 
-## Output
+## Report
 
 Lead with findings ordered by severity. Keep summaries secondary to defects.
 
@@ -203,4 +208,4 @@ Residual risk
 - <areas not reviewed or requiring specialist validation>
 ```
 
-If there are no actionable findings, say so directly and still report validation limits and residual risk. Never manufacture a finding to make the review appear thorough.
+Keep checks actually run (with results) separate from checks that were not run or are only recommended, as in the template above. If there are no actionable findings, say so directly and still report validation limits and residual risk. Never manufacture a finding to make the review appear thorough.

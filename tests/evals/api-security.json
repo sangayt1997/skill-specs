@@ -1,0 +1,55 @@
+{
+  "skill": "api-security",
+  "should_trigger": [
+    "Any user can fetch any order by changing the ID in /api/orders/:id. Fix it.",
+    "Harden our public GraphQL API against abuse: depth limits, batching, rate limits.",
+    "Our webhook receiver for payment events accepts any POST. Secure it.",
+    "Users can set `isAdmin: true` in the profile update payload and it works.",
+    "we fetch a user-provided image URL on the server, is that dangerous",
+    "Security-review our REST API before we expose it to partners."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Implement login with passkeys.",
+      "better_skill": "authentication"
+    },
+    {
+      "prompt": "Design the role and permission model for our multi-tenant SaaS.",
+      "better_skill": "authorization"
+    },
+    {
+      "prompt": "Audit our npm dependencies for known vulnerabilities.",
+      "better_skill": "dependency-security"
+    },
+    {
+      "prompt": "Do a threat model of the whole payments platform before design is final.",
+      "better_skill": "threat-modeling"
+    },
+    {
+      "prompt": "Design pagination and error formats for our new public API.",
+      "better_skill": "api-design"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Our PATCH /api/users/:id endpoint binds the whole request body to the User model. Review and fix its security.",
+      "expectations": [
+        "flags mass assignment and restricts writable fields with an explicit input schema (no role, tenant, owner, privilege fields)",
+        "enforces object-level authorization on the :id and property-level authorization on each field",
+        "rejects unknown or disallowed fields where compatibility permits",
+        "returns only contract fields with a safe error shape and no stack traces",
+        "tests negative authorization with at least two identities"
+      ]
+    },
+    {
+      "prompt": "Add a feature where users give us a URL and our server downloads a preview image from it.",
+      "expectations": [
+        "identifies SSRF risk",
+        "enforces strict scheme/host/port policy and blocks private, loopback, link-local, and cloud metadata ranges",
+        "re-validates resolved IPs across redirects and DNS resolution",
+        "sets timeouts and response size limits and treats the response as untrusted",
+        "does not run security tests against systems beyond the authorized target"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: backend-architecture
-description: Design or revise server-side application structure, domain boundaries, service responsibilities, dependency flow, data access, background processing, and operational behavior. Apply when backend-wide organization or service decomposition is at issue; use system-design or distributed-systems guidance for broader topology and coordination decisions.
+description: Design or revise server-side application structure: domain boundaries, layering, dependency direction, data access, transactions, outbox and background jobs, monolith versus service splits, and operational behavior. Use when reorganizing a backend, deciding whether to extract a service, or placing business logic. Not for multi-service coordination or consensus (use `distributed-systems`), whole-system design (use `system-design`), generic module boundaries (use `modular-design`), or HTTP contracts (use `api-design`).
 ---
 
 # Backend Architecture
@@ -22,7 +22,7 @@ Start with a well-modularized deployment. Split services only when independent o
 
 Do not reorganize the entire backend to implement a local change. Preserve project conventions unless they cause the demonstrated problem.
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** keep each business invariant under one identifiable authority.
 - **MUST** define dependency direction and prevent private implementation imports across boundaries.
@@ -32,6 +32,7 @@ Do not reorganize the entire backend to implement a local change. Preserve proje
 - **MUST NOT** introduce microservices, messaging, repositories, generic base classes, or dependency injection solely as architecture ceremony.
 - **MUST NOT** let multiple services write the same authoritative data without an explicit consistency protocol.
 - **MUST NOT** hide cyclic dependencies behind service locators, global registries, or an event bus.
+- **MUST** get explicit user authorization for the specific environment before running migrations, load or fault tests, deployments, or configuration changes against shared or production systems.
 - **SHOULD** keep the common request path short, traceable, and free of unnecessary network hops.
 - **SHOULD** prefer one clear implementation over premature extension points.
 
@@ -237,9 +238,9 @@ Use test seams at actual boundaries. Do not create an interface for every class 
 6. Measure correctness, latency, load, delivery, and incident effects.
 7. Remove old routes, schemas, flags, sync paths, and permissions after exit criteria.
 
-Avoid big-bang rewrites and indefinite bidirectional synchronization. Transitional states must be deployable, observable, secure, and recoverable.
+Avoid big-bang rewrites and indefinite bidirectional synchronization. For code-level module boundaries (use `modular-design`); for step-by-step restructuring (use `refactoring`). Transitional states must be deployable, observable, secure, and recoverable.
 
-## Validation and Decision Output
+## Verification
 
 Before finishing:
 
@@ -250,7 +251,7 @@ Before finishing:
 5. Run relevant unit, integration, contract, security, load, and fault tests.
 6. Confirm owners, runbooks, dashboards, and migration exit criteria.
 
-Report:
+## Report
 
 ```text
 Backend architecture decision:
@@ -264,4 +265,4 @@ Backend architecture decision:
 - Migration and validation:
 ```
 
-Do not call a backend clean, modular, resilient, or scalable based on layers and services alone. Demonstrate localized change, protected invariants, bounded failure, and operable behavior.
+In migration and validation, separate checks actually run (with results) from checks not run or only recommended; never claim verification that was not performed. Do not call a backend clean, modular, resilient, or scalable based on layers and services alone. Demonstrate localized change, protected invariants, bounded failure, and operable behavior.

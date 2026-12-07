@@ -1,0 +1,54 @@
+{
+  "skill": "algorithmic-efficiency",
+  "should_trigger": [
+    "This function that matches users to their orders takes forever once we have more than 10k users. Can you rewrite it?",
+    "Is this nested loop O(n^2)? The inner loop iterates over a fixed list of 12 status codes.",
+    "I'm adding an endpoint that returns each project with its tasks. Implement it without hammering the database.",
+    "Review this dedupe helper for performance problems before we run it over the full 2M-row export.",
+    "Our CSV import loads the whole file into memory and then filters it. Make it handle much larger files.",
+    "We call the pricing API once per cart item in a for loop. Is there a better way to structure this?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Our p99 latency doubled after we hit 50k requests per second. Plan how we scale the service horizontally and handle overload.",
+      "better_skill": "scalability"
+    },
+    {
+      "prompt": "This Postgres query is slow; here is the EXPLAIN ANALYZE output. Which index should I add?",
+      "better_skill": "query-performance"
+    },
+    {
+      "prompt": "Our Largest Contentful Paint is 4.2s on mobile. Figure out why the product page loads slowly.",
+      "better_skill": "frontend-performance"
+    },
+    {
+      "prompt": "The sort function returns the wrong order for ties and crashes on an empty array. Find out why.",
+      "better_skill": "debugging"
+    },
+    {
+      "prompt": "Rename these variables and split this 300-line function into smaller ones without changing behavior.",
+      "better_skill": "refactoring"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Here is a TypeScript function that, for each of n invoices, calls `customers.find(c => c.id === invoice.customerId)` and then `payments.filter(p => p.invoiceId === invoice.id)`. Invoices and payments both grow with the business. Improve it.",
+      "expectations": [
+        "defines the complexity variables explicitly (e.g. n = invoices, m = customers, p = payments) rather than stating a bare Big-O",
+        "states the before and after time complexity, e.g. O(n x (m + p)) to O(n + m + p), and the extra space used by lookup maps",
+        "preserves semantics such as duplicate customer IDs, ordering of payments, and missing-customer behavior, or explicitly notes how they are handled",
+        "does not claim a concrete speedup in milliseconds without a measurement or benchmark",
+        "notes the trade-off of retaining additional lookup structures"
+      ]
+    },
+    {
+      "prompt": "A reviewer flagged this code as O(n^2): `for (const row of rows) { for (const col of COLUMNS) { ... } }` where COLUMNS is a constant array of 8 field names. Should I rewrite it?",
+      "expectations": [
+        "recognizes that the inner loop has a fixed bound and the work is O(n) relative to growing input, not O(n^2)",
+        "does not recommend rewriting the loop solely because of nested syntax",
+        "may mention that the constant cost still matters but does not invent an optimization",
+        "keeps the response proportional, without an unrequested large refactor"
+      ]
+    }
+  ]
+}

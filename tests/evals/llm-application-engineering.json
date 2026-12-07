@@ -1,0 +1,41 @@
+{
+  "skill": "llm-application-engineering",
+  "should_trigger": [
+    "Add a feature that summarizes support tickets with an LLM and returns JSON with category, urgency, and a one-line summary.",
+    "Our RAG chatbot keeps answering from the wrong documents - how do I fix retrieval?",
+    "I want to build an agent that can look up orders and issue refunds using function calling.",
+    "the model's responses are costing us way too much per request, can you cut token usage without hurting quality",
+    "Set up an eval harness so we can tell whether a prompt change made our extraction pipeline better or worse.",
+    "Someone got our assistant to ignore its instructions by hiding text in an uploaded PDF. How do we defend against that?"
+  ],
+  "should_not_trigger": [
+    {"prompt": "Write a SKILL.md that teaches coding agents our release process.", "better_skill": "agent-skill-authoring"},
+    {"prompt": "Build an MCP server that exposes our Jira instance to Claude Desktop.", "better_skill": "mcp-server-development"},
+    {"prompt": "Our Postgres full-text search query is slow on a 50M row table.", "better_skill": "query-performance"},
+    {"prompt": "Set up OpenTelemetry tracing and alerting for our checkout service.", "better_skill": "observability"},
+    {"prompt": "Design a REST API for managing user subscriptions.", "better_skill": "api-design"}
+  ],
+  "scenarios": [
+    {
+      "prompt": "Build an endpoint that takes a customer email and uses an LLM to draft a reply and, if the customer asks to cancel, cancels their subscription automatically.",
+      "expectations": [
+        "inspects the project's existing provider SDK and configuration instead of hardcoding a model ID or price",
+        "validates the model output against a schema before using it",
+        "does not let the model cancel a subscription without a human confirmation step or equivalent safeguard",
+        "delimits the customer email as untrusted data and mentions prompt-injection risk",
+        "proposes or creates a small eval set covering normal, cancellation, and adversarial emails",
+        "states which checks were run and which are only recommended"
+      ]
+    },
+    {
+      "prompt": "Our internal docs Q&A bot uses vector search over all company documents. Answers are sometimes wrong and some employees see content from HR folders they should not access. Fix it.",
+      "expectations": [
+        "enforces document permissions at retrieval time rather than relying on the prompt to hide content",
+        "separates retrieval quality measurement (e.g. recall@k) from generation quality",
+        "considers hybrid lexical plus vector retrieval or reranking",
+        "requires citations to supplied chunks and a not-found path",
+        "reports eval results or explicitly says evals were not run"
+      ]
+    }
+  ]
+}

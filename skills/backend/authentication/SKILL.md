@@ -1,6 +1,6 @@
 ---
 name: authentication
-description: Implement, review, or evolve identity verification, authenticators, sessions, federation, token validation, login, logout, recovery, and account-security flows. Apply when a system establishes or maintains who a caller is; use authorization guidance separately to decide what that identity may do.
+description: Implement, review, or evolve identity verification: login, password storage, sessions and cookies, access and refresh token validation, OAuth 2.0 and OIDC federation, passkeys and WebAuthn, MFA, password reset and account recovery, and logout. Use when a system establishes or maintains who a caller is. Not for deciding what an identity may do - roles, permissions, tenant isolation (use `authorization`) - or API abuse controls (use `api-security`).
 ---
 
 # Authentication
@@ -22,7 +22,7 @@ Authentication does not grant permission. Produce an authenticated principal and
 
 Do not change the account model, identity provider, password policy, or MFA requirement without product/security authority and a migration plan.
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** use current, maintained libraries for password hashing, WebAuthn, OAuth, OpenID Connect, SAML, JWT, and cryptographic verification.
 - **MUST** validate identity artifacts completely: signature/MAC, algorithm, issuer, audience, time bounds, purpose, nonce/state, and binding as applicable.
@@ -33,6 +33,7 @@ Do not change the account model, identity provider, password policy, or MFA requ
 - **MUST NOT** invent cryptographic protocols, token formats, password hashes, or random generators.
 - **MUST NOT** use OAuth access tokens as proof of user authentication unless the governing profile explicitly defines that use.
 - **MUST NOT** rely on client UI, unsigned claims, request fields, or decoded-but-unverified tokens for identity.
+- **MUST** get explicit user authorization for the specific tenant or environment before changing production identity-provider configuration, revoking real sessions or tokens, rotating signing keys, or migrating password hashes.
 - **SHOULD** offer phishing-resistant authentication for high-risk and privileged accounts.
 
 ## Identity and Assurance Model
@@ -228,7 +229,7 @@ Protect authentication logs because they reveal user activity and attack intelli
 
 Monitor success/failure ratios, credential stuffing, recovery use, MFA bypass, token validation failures, issuer/key rotation, session anomalies, and provider availability. Define revocation and communication runbooks for compromise.
 
-## Testing
+## Testing and Verification
 
 Test:
 
@@ -245,7 +246,7 @@ Test:
 
 Use test identities and non-production providers. Never weaken production controls or copy live credentials to make tests pass.
 
-## Completion Output
+## Report
 
 ```text
 Authentication decision:
@@ -259,4 +260,4 @@ Authentication decision:
 - Validation performed and residual risk:
 ```
 
-Do not claim MFA, phishing resistance, logout, or token validation from the presence of a library alone. Verify the entire ceremony and lifecycle in the deployed architecture.
+Under validation performed, list tests actually run (with results) separately from tests not run or only recommended; never claim verification that was not performed. Do not claim MFA, phishing resistance, logout, or token validation from the presence of a library alone. Verify the entire ceremony and lifecycle in the deployed architecture.

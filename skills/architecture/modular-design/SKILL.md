@@ -1,6 +1,6 @@
 ---
 name: modular-design
-description: Decompose software into cohesive modules with explicit ownership, hidden implementation decisions, stable contracts, and controlled dependency direction. Apply when creating or revising package, component, library, or subsystem boundaries; do not introduce process or service boundaries unless independently justified.
+description: Decompose software into cohesive modules with explicit ownership, hidden implementation decisions, stable contracts, and controlled dependency direction. Use for package or module boundaries, circular imports, shared or utils dumping grounds, public entry points, and modular monoliths. Not for deployable service topology (use `system-design` or `distributed-systems`), backend-wide layering (use `backend-architecture`), frontend feature structure (use `frontend-architecture`), or function-level readability (use `clean-code`).
 ---
 
 # Modular Design
@@ -24,7 +24,7 @@ When designing or revising modules:
 
 Prefer evidence from actual change patterns over speculative reuse. A boundary that cannot explain what it protects is probably ceremony.
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** give each module a cohesive responsibility and an identifiable owner for its contract and invariants.
 - **MUST** keep internal representations, implementation dependencies, and volatile decisions behind the module boundary.
@@ -232,7 +232,7 @@ Track useful evidence such as cyclic dependencies, public surface growth, forbid
 
 ## Incremental Refactoring
 
-Change boundaries without combining the move with unnecessary behavior changes.
+Change boundaries without combining the move with unnecessary behavior changes. For the step-by-step mechanics of a behavior-preserving restructuring (use `refactoring`).
 
 1. Characterize current behavior and external contracts with focused tests.
 2. Introduce or clarify the destination contract.
@@ -243,7 +243,7 @@ Change boundaries without combining the move with unnecessary behavior changes.
 
 For larger migrations, record the desired dependency graph, ownership, milestones, compatibility strategy, and exit criteria. Avoid a “new architecture” that runs indefinitely beside the old one with bidirectional synchronization.
 
-## Validation and Reporting
+## Verification
 
 Before finishing:
 
@@ -254,6 +254,8 @@ Before finishing:
 5. Verify initialization, shutdown, error propagation, transactions, and configuration across boundaries.
 6. Confirm the repository can build and test affected modules without undocumented global setup where modular independence requires it.
 7. Review migration shims and boundary exceptions for owners and removal conditions.
+
+## Report
 
 Report material decisions in this form when useful:
 
@@ -269,4 +271,4 @@ Module decision:
 - Trade-offs and evidence:
 ```
 
-Do not claim improved modularity from a new directory tree alone. Show how the design reduces knowledge, coordinated change, or invariant leakage.
+List the verification steps actually run (commands and results) separately from those not run or only recommended; never claim tests, builds, or architecture checks passed unless they were executed. Do not claim improved modularity from a new directory tree alone. Show how the design reduces knowledge, coordinated change, or invariant leakage.

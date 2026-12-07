@@ -1,6 +1,6 @@
 ---
 name: frontend-performance
-description: Diagnose and improve user-perceived web performance across loading, rendering, interaction, navigation, assets, and browser resource use. Apply when frontend speed, responsiveness, visual stability, bundle cost, memory, or large collections matter; measure the actual bottleneck before optimizing.
+description: Diagnose and improve user-perceived web performance - Core Web Vitals (LCP, INP, CLS), loading, rendering, hydration, bundle size, images, fonts, third parties, long lists, and memory - from field data and reproducible traces. Use when a page or interaction is slow, janky, or heavy, or Lighthouse scores regress; measure the bottleneck before optimizing. Not for backend latency (use `scalability` or `query-performance`) or React Native apps (use `react-native`).
 ---
 
 # Frontend Performance
@@ -20,9 +20,9 @@ Performance is a product requirement spanning server response, delivery, browser
 7. Validate in real-user data after release when authorized and available.
 8. Add a budget, regression check, or observability improvement proportional to the risk.
 
-Do not change architecture, dependencies, image quality, content, or analytics behavior beyond the user's scope merely to improve a synthetic score.
+Do not change architecture, dependencies, image quality, content, or analytics behavior beyond the user's scope merely to improve a synthetic score. For framework-specific fixes, apply the matching skill (use `react` or `nextjs`); for slow APIs or queries behind the page (use `query-performance`).
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** compare before and after using the same test method, environment, route, data, and cache state.
 - **MUST** optimize meaningful user journeys and distributions, not only a developer laptop or aggregate average.
@@ -32,6 +32,7 @@ Do not change architecture, dependencies, image quality, content, or analytics b
 - **MUST NOT** lazy-load above-the-fold critical content or the likely Largest Contentful Paint resource without evidence.
 - **MUST NOT** preload or prefetch broadly; speculative work competes with current-page resources and user bandwidth.
 - **MUST NOT** memoize, virtualize, cache, debounce, or move work to a worker before locating the cost and evaluating semantics.
+- **MUST NOT** add real-user monitoring, third-party performance services, or production experiments that send user data externally without explicit authorization.
 - **SHOULD** remove unnecessary work before making it faster.
 - **SHOULD** use performance budgets to prevent regression after a demonstrated fix.
 
@@ -274,7 +275,7 @@ Set route- and journey-specific budgets for outcomes and contributing resources,
 
 Use budgets in CI for deterministic artifacts and lab regressions, but account for test variance. A budget failure should identify the responsible change and require review, not encourage gaming through arbitrary threshold increases.
 
-## Validation
+## Verification
 
 For every optimization:
 
@@ -289,7 +290,7 @@ For every optimization:
 
 Do not use Lighthouse score alone as the result. Report raw metrics, conditions, tool/version, uncertainty, and field limitations.
 
-## Performance Report
+## Report
 
 ```text
 Frontend performance change:
@@ -304,5 +305,7 @@ Frontend performance change:
 - Field validation or rollout plan:
 - Budget or regression prevention:
 ```
+
+List measurements and checks actually run (tool, version, conditions, results) separately from checks not run or only recommended, such as field validation that awaits rollout. Never claim an improvement or verification that was not measured.
 
 If evidence is inconclusive, say so and keep the simpler implementation. Performance work is complete when the user-relevant outcome is demonstrated, not when an optimization pattern has been applied.

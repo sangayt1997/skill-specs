@@ -8,3 +8,5 @@ Thumbs.db
 *.swp
 *.swo
 *~
+tests/results/
+__pycache__/

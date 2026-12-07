@@ -1,0 +1,54 @@
+{
+  "skill": "nextjs",
+  "should_trigger": [
+    "Add a server action to our Next app that lets users update their profile.",
+    "My Next.js page shows stale data after a mutation. How do I revalidate it?",
+    "Should this component be a Server Component or a Client Component?",
+    "Upgrade our app from Next 13 to the latest version.",
+    "Protect the /admin routes in our App Router app.",
+    "generateMetadata isn't picking up the product title. What am I doing wrong?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "This plain React component in our Vite app has an effect that runs in a loop. Fix it.",
+      "better_skill": "react"
+    },
+    {
+      "prompt": "Choose between Redux and Zustand for our client-side workflow state.",
+      "better_skill": "state-management"
+    },
+    {
+      "prompt": "Write the JSON-LD structured data and content brief for our blog's pillar page.",
+      "better_skill": "seo"
+    },
+    {
+      "prompt": "Containerize our Next.js app with a multi-stage Dockerfile.",
+      "better_skill": "docker"
+    },
+    {
+      "prompt": "Our Next.js app is slow on mobile; LCP is 5s and we don't know why.",
+      "better_skill": "frontend-performance"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "In our Next.js app, add a 'Delete project' button to the project page. Use a Server Action. Our middleware already checks that the user is logged in.",
+      "expectations": [
+        "inspects package.json or the lockfile to determine the installed Next.js and React versions and router before choosing APIs",
+        "authenticates and authorizes inside the Server Action or its data layer rather than relying only on middleware or hidden UI",
+        "validates the action's arguments on the server",
+        "keeps the client boundary to the interactive leaf rather than marking the page or layout 'use client'",
+        "revalidates the affected data only after the durable delete succeeds",
+        "reports version-sensitive assumptions and which states (pending, error, unauthorized) were verified"
+      ]
+    },
+    {
+      "prompt": "Our Server Component calls `fetch('http://localhost:3000/api/products')` to get products from our own Route Handler. Is this fine?",
+      "expectations": [
+        "recommends calling the authoritative server function or data layer directly instead of the internal Route Handler",
+        "does not assume old implicit fetch caching defaults; checks the installed version and makes caching explicit",
+        "addresses cache scope and per-user or per-tenant isolation if the data is user-specific"
+      ]
+    }
+  ]
+}

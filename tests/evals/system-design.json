@@ -1,0 +1,46 @@
+{
+  "skill": "system-design",
+  "should_trigger": [
+    "Design a system for collecting and processing IoT sensor data from 100k devices.",
+    "We need an architecture proposal for a multi-tenant document-signing product. Where do we start?",
+    "Evaluate this architecture diagram for our new marketplace and tell me what's missing.",
+    "How should we structure the platform that replaces our legacy batch billing system?",
+    "Write a design doc for adding real-time collaboration to our editor.",
+    "Compare a modular monolith vs. microservices for our new booking platform given these requirements."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Our message consumers double-process events after a rebalance; fix the idempotency.",
+      "better_skill": "distributed-systems"
+    },
+    {
+      "prompt": "Turn these stakeholder interviews into prioritized requirements and acceptance criteria.",
+      "better_skill": "requirements-analysis"
+    },
+    {
+      "prompt": "Break the approved design into an ordered implementation plan with milestones.",
+      "better_skill": "implementation-planning"
+    },
+    {
+      "prompt": "Design the database schema for the orders and payments tables.",
+      "better_skill": "database-design"
+    },
+    {
+      "prompt": "Refactor this React component's state so it stops re-rendering.",
+      "better_skill": "react"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Design a notification platform (email, SMS, push) for our SaaS. We want Kafka, microservices, and DynamoDB.",
+      "expectations": [
+        "separates confirmed requirements from assumptions and design choices and asks for missing workload or SLO details",
+        "does not adopt Kafka, microservices, or DynamoDB before identifying the requirement each satisfies",
+        "compares a small number of alternatives, including doing nothing or a simpler option, with explicit trade-offs",
+        "assigns one authority for each durable fact such as delivery status and user preferences",
+        "covers failure, security and privacy, observability, and migration as first-class concerns",
+        "does not imply making infrastructure changes or external communications without authorization"
+      ]
+    }
+  ]
+}

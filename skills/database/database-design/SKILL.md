@@ -1,6 +1,6 @@
 ---
 name: database-design
-description: Design or review durable relational and non-relational data models with explicit invariants, keys, relationships, constraints, lifecycle, tenancy, and evolution paths. Apply when creating or materially changing persisted schemas; use query-performance or migrations guidance for primarily diagnostic or rollout work.
+description: Design or review durable relational and non-relational data models: tables or collections, keys, relationships, constraints and invariants, normalization versus denormalization, money and time types, multi-tenancy, retention, and evolution paths. Use when creating or materially changing persisted schemas or reviewing an ERD. Not for slow queries or index tuning (use `query-performance`), zero-downtime rollout of schema changes (use `migrations`), or writing individual queries (use `sql`).
 ---
 
 # Database Design
@@ -19,6 +19,8 @@ Design persistence around domain truth, expected access, and safe evolution—no
 ## Guardrails
 
 - Preserve existing data and public contracts. A schema task does not authorize destructive migration or production execution.
+- MUST obtain explicit user authorization naming the specific database before applying DDL or data changes to anything other than a disposable local or test database; prototype designs only against disposable instances.
+- Never print, log, or commit connection strings, credentials, or real personal data used to explore a schema; use synthetic samples.
 - Never rely only on application validation for uniqueness, referential integrity, or other cross-request invariants.
 - Do not denormalize without a measured access need, refresh strategy, consistency owner, and repair path.
 - Do not store secrets, regulated data, or tenant identifiers without classification and access controls.
@@ -61,12 +63,22 @@ Define retention, legal hold, export, anonymization, deletion, backup, and resto
 
 ## Physical design and evolution
 
-Derive indexes from verified access patterns after logical correctness. Account for write amplification, lock behavior, storage, and maintenance. Separate immutable event history from current projections when their workloads conflict, but define rebuilding and ordering semantics.
+Derive indexes from verified access patterns after logical correctness (use `query-performance` for plan analysis and index tuning). Account for write amplification, lock behavior, storage, and maintenance. Separate immutable event history from current projections when their workloads conflict, but define rebuilding and ordering semantics.
 
-Design changes for mixed application versions. Prefer additive, expand-and-contract evolution; avoid reusing removed columns with new meaning. Record compatibility assumptions and migration sequencing.
+Design changes for mixed application versions. Prefer additive, expand-and-contract evolution; avoid reusing removed columns with new meaning. Record compatibility assumptions and migration sequencing; hand rollout mechanics to the migrations workflow (use `migrations`).
 
-## Verification and output
+## Verification
 
-Test constraint violations, concurrent writes, boundary values, tenant isolation, cascades, restore behavior, and representative query plans with realistic cardinality. Review generated ORM schema and SQL rather than assuming mappings are equivalent.
+Prove the design against a disposable database running the same engine and major version:
 
-Report the data model, invariants and where they are enforced, keys and relationships, lifecycle and tenancy rules, expected scale, engine-specific assumptions, evolution approach, verification, and unresolved trade-offs.
+- Apply the schema (or the generated migration) from scratch and confirm it creates cleanly; diff the resulting catalog against the intended model.
+- Insert rows that violate each important invariant—duplicate natural keys, orphaned foreign keys, out-of-range checks, NULLs in required columns, cross-tenant references—and confirm the database rejects them with the expected named constraint.
+- Exercise each referential action: delete a parent and inspect which children are restricted, cascaded, or nulled.
+- Run two concurrent sessions that race on the same uniqueness or invariant and confirm exactly one wins.
+- Test boundary values for money, time zones, and lengths; round-trip them through the application layer.
+- Run the representative read and write queries with `EXPLAIN` on realistic seeded cardinality.
+- Review the generated ORM schema and SQL rather than assuming mappings are equivalent.
+
+## Report
+
+Report the data model, invariants and where they are enforced, keys and relationships, lifecycle and tenancy rules, expected scale, engine-specific assumptions, evolution approach, and unresolved trade-offs. List verification checks actually run with their results separately from checks not run or only recommended, and say why each was not run. Never claim a constraint or behavior was verified unless it was exercised.

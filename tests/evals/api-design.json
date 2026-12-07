@@ -1,0 +1,56 @@
+{
+  "skill": "api-design",
+  "should_trigger": [
+    "Design the REST endpoints for a new orders resource: create, list, cancel, and refund.",
+    "We're adding pagination to GET /customers. Should we use offset or cursor tokens, and what goes in the response?",
+    "Is renaming the `user_name` field to `username` in our public API response a breaking change?",
+    "Review this OpenAPI spec for our partner integration and flag anything that will hurt consumers later.",
+    "how should our payments POST endpoint handle clients that retry after a timeout?",
+    "Define the error response format for our HTTP API so every service returns the same shape."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Our API is vulnerable to IDOR; users can read other users' invoices by changing the ID. Fix it.",
+      "better_skill": "api-security"
+    },
+    {
+      "prompt": "Implement OAuth login with PKCE for our SPA.",
+      "better_skill": "authentication"
+    },
+    {
+      "prompt": "Should we split the billing module into its own microservice?",
+      "better_skill": "backend-architecture"
+    },
+    {
+      "prompt": "Rename this private helper function's parameters so they read better.",
+      "better_skill": "clean-code"
+    },
+    {
+      "prompt": "Add a Redis cache in front of the product catalog endpoint to cut p95 latency.",
+      "better_skill": "caching"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Add a POST /v1/payments endpoint to our existing Express API. Clients are mobile apps that retry on network failure.",
+      "expectations": [
+        "inspects the existing API conventions (error envelope, versioning, framework) before proposing the contract",
+        "defines duplicate/retry behavior via a caller-scoped idempotency key bound to identity, operation, and a request fingerprint",
+        "specifies that reusing an idempotency key with a materially different request is rejected",
+        "addresses downstream side effects (e.g. outbox) rather than claiming the key alone prevents duplicate charges",
+        "uses a consistent error envelope (e.g. RFC 9457 Problem Details) with stable machine codes and no stack traces",
+        "does not label validation or permission failures as retryable"
+      ]
+    },
+    {
+      "prompt": "Our public API's GET /v1/projects returns every project with no limit. Add pagination without breaking existing clients.",
+      "expectations": [
+        "classifies the change by consumer impact and flags that suddenly truncating results is breaking for existing clients",
+        "proposes opaque cursor tokens with deterministic ordering including a unique tie-breaker",
+        "sets a default and maximum page size",
+        "does not promise an expensive total count unless required",
+        "proposes a compatibility or migration path (additive opt-in, deprecation with owner and dates) rather than silently changing behavior"
+      ]
+    }
+  ]
+}

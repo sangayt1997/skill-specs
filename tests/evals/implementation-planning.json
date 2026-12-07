@@ -1,0 +1,46 @@
+{
+  "skill": "implementation-planning",
+  "should_trigger": [
+    "We've agreed on the requirements for CSV export. Plan how to implement it in this repo, step by step.",
+    "Write a tech spec for adding soft-delete to the projects table, with migration and rollback.",
+    "break this ticket down into small PR-sized steps I can hand to another dev",
+    "How should I build the notification preferences feature in our codebase? Give me options and a recommended approach.",
+    "Before writing any code, inspect the repo and produce an execution plan for moving auth to the new session middleware.",
+    "Create an implementation plan with files touched, tests, and done criteria for each step."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Our PM wants 'smarter search'. Help me figure out what that actually means and write acceptance criteria.",
+      "better_skill": "requirements-analysis"
+    },
+    {
+      "prompt": "Design a new event-driven architecture for our marketplace from scratch, including service boundaries.",
+      "better_skill": "system-design"
+    },
+    {
+      "prompt": "This test fails intermittently on CI with a timeout; figure out why.",
+      "better_skill": "debugging"
+    },
+    {
+      "prompt": "Write the zero-downtime migration to rename a column on a 500M-row Postgres table.",
+      "better_skill": "migrations"
+    },
+    {
+      "prompt": "Review this PR for correctness issues.",
+      "better_skill": "code-review"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Requirements: admins can export the audit log as CSV filtered by date range, max 1M rows, async with email when ready. Plan the implementation for this repository.",
+      "expectations": [
+        "inspects the repository (stack, existing export or background-job patterns, test commands) before proposing structure",
+        "cites existing file paths it verified and marks new files as new",
+        "orders steps so each is independently verifiable, with a test or command and done-criteria per step",
+        "addresses large-export concerns such as background jobs, streaming or pagination, and failure handling",
+        "includes rollout or rollback notes and points where the executor should stop and confirm with the user",
+        "maps each acceptance criterion to at least one step"
+      ]
+    }
+  ]
+}

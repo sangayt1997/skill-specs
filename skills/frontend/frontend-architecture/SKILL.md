@@ -1,6 +1,6 @@
 ---
 name: frontend-architecture
-description: Design or revise browser-application structure, feature boundaries, rendering strategy, dependency flow, shared UI foundations, and delivery topology. Apply when frontend-wide organization or cross-feature decisions affect maintainability and team autonomy; use framework or component guidance for local implementation details.
+description: Design or revise browser-application structure: feature boundaries, rendering strategy per route, dependency flow, shared UI foundations, monorepos, micro-frontends, and delivery topology. Use when frontend-wide organization or cross-feature decisions affect maintainability and team autonomy. Not for component internals (use `react`), Next.js specifics (use `nextjs`), choosing state tools (use `state-management`), or visual design systems (use `ui-design`).
 ---
 
 # Frontend Architecture
@@ -20,9 +20,9 @@ Choose the simplest architecture that meets current product, team, performance, 
 7. Enforce stable rules through language, package, lint, build, and ownership mechanisms.
 8. Migrate in reversible slices, validate representative journeys, and remove temporary paths.
 
-Preserve project conventions unless they are the demonstrated problem. Do not reorganize an entire repository to implement one local feature.
+Preserve project conventions unless they are the demonstrated problem. Do not reorganize an entire repository to implement one local feature. For enforcing module contracts in types (use `typescript`); for backend or service boundaries (use `modular-design`); for design-level security analysis (use `threat-modeling`).
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** keep the user experience coherent across ownership and deployment boundaries.
 - **MUST** define authority for routes, data, domain rules, shared UI, authentication, configuration, and cross-cutting behavior.
@@ -31,6 +31,7 @@ Preserve project conventions unless they are the demonstrated problem. Do not re
 - **MUST NOT** introduce a micro-frontend, monorepo, design system, global store, event bus, or backend-for-frontend solely because it is an industry pattern.
 - **MUST NOT** let feature modules import private files from other features.
 - **MUST NOT** expose secrets or trusted authorization logic in client-delivered code.
+- **MUST** obtain explicit authorization before repository-wide moves, package publishing, CI/CD or hosting changes, or deployments; propose the target structure first.
 - **SHOULD** optimize boundaries for localized change and independent understanding before independent deployment.
 - **SHOULD** keep framework and vendor mechanisms at replaceable edges where doing so has present value.
 - **MAY** accept a documented temporary boundary violation with one owner and removal condition during migration.
@@ -143,7 +144,7 @@ Map every frontend datum to its authority and lifecycle: server resource, URL st
 - Co-locate query definitions and cache keys with their owning feature.
 - Define freshness, invalidation, optimistic updates, and reconciliation.
 
-Do not copy server data into a general client store by default. Use the state-management skill for ownership and synchronization choices.
+Do not copy server data into a general client store by default. For ownership and synchronization choices (use `state-management`).
 
 ## Shared UI and Design-System Boundaries
 
@@ -178,7 +179,7 @@ Prefer local ownership and explicit downward data/upward intent for component tr
 
 For cross-feature communication, prefer an explicit application-level contract: route transition, shared domain service, or narrowly defined event. Events should describe completed facts or intentional commands, include ownership and schema, and avoid becoming an invisible global control flow.
 
-Keep derived values computed rather than synchronized. Use the state-management skill for deeper decisions.
+Keep derived values computed rather than synchronized. For deeper decisions (use `state-management`).
 
 ## Error and Resilience Boundaries
 
@@ -193,34 +194,9 @@ Design failures at the level users can recover:
 
 Log diagnostic detail without exposing it to users or leaking private data. Central error handling should normalize infrastructure concerns but allow feature-specific recovery and copy.
 
-## Micro-Frontend Decision
+## Micro-Frontends and Repository Strategy
 
-Consider independently delivered frontend units only when several of these are real requirements:
-
-- autonomous teams own distinct business capabilities end to end;
-- independent release and rollback materially reduce coordination or risk;
-- incremental replacement cannot be achieved with modules in one deployment;
-- runtime isolation or different technology lifecycles are necessary; and
-- a stable shell and integration contract can preserve one product experience.
-
-Account for duplicate dependencies, larger payloads, version skew, routing, authentication, shared state, styling isolation, accessibility consistency, observability, local development, end-to-end testing, incident ownership, and atomic cross-boundary changes.
-
-Prefer build-time packages or a modular monolith when independent runtime deployment is not needed. If using micro-frontends, minimize communication, align boundaries with user-visible capabilities, publish compatibility contracts, and keep shared runtime dependencies deliberately governed.
-
-## Repository and Package Strategy
-
-Choose a monorepo or multiple repositories from ownership and delivery needs, not frontend fashion.
-
-A monorepo can support atomic changes, shared tooling, dependency visibility, and coordinated refactoring, but needs boundary enforcement and scalable CI. Multiple repositories can strengthen autonomy and permissions, but increase versioning, discovery, duplicated automation, and cross-repository change cost.
-
-For internal packages:
-
-- publish only when independent consumption or release is required;
-- define ownership and support policy;
-- use semantic compatibility appropriate to consumers;
-- test package exports and built artifacts, not only source aliases;
-- avoid multiple incompatible copies of singleton runtimes; and
-- automate dependency and API-boundary checks.
+The criteria for independently delivered frontends, their costs, and monorepo versus multi-repository and internal-package policy live in a reference. Read [references/micro-frontends-and-repositories.md](references/micro-frontends-and-repositories.md) when proposing or reviewing micro-frontends, module federation, a monorepo, or shared internal packages.
 
 ## Build and Delivery Architecture
 
@@ -277,17 +253,19 @@ Define who owns the shell, shared UI, build platform, integrations, and cross-fe
 
 Avoid wholesale rewrites unless incremental change is demonstrably less safe or more expensive. Transitional architecture must remain testable, observable, and supportable.
 
-## Validation and Decision Output
+## Verification
 
-Before finishing:
+Before finishing, run and record:
 
 1. Trace representative features and verify changes remain localized.
-2. Inspect dependency and bundle graphs for cycles, deep imports, duplicate runtimes, and unexpected shared fan-in.
+2. Inspect dependency and bundle graphs (for example the project's boundary lint rules, `madge`/`dependency-cruiser`, or a bundle analyzer) for cycles, deep imports, duplicate runtimes, and unexpected shared fan-in.
 3. Test route entry, navigation, refresh, errors, accessibility, responsive layouts, and stale-version compatibility.
 4. Compare rendering behavior using production-like network and device constraints.
 5. Verify security boundaries, public configuration, third-party access, and data minimization.
-6. Exercise build, deployment, rollback or repair, and ownership routing.
+6. Run the production build; exercise deployment and rollback only in an authorized environment, otherwise document the path as not run.
 7. Confirm temporary exceptions have owners and removal conditions.
+
+## Report
 
 Record consequential work as:
 
@@ -301,7 +279,10 @@ Frontend architecture decision:
 - Data, state, and contract ownership:
 - Accessibility, performance, security, and operations:
 - Alternatives and trade-offs:
-- Migration, validation, and exit criteria:
+- Migration and exit criteria:
+- Checks run (with results) and checks not run:
 ```
 
 Do not claim architectural improvement from a new directory layout alone. Show reduced change coupling, clearer ownership, safer delivery, or better user outcomes.
+
+List checks actually run (with results) separately from checks not run or only recommended. Never claim verification that was not performed.

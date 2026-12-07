@@ -1,6 +1,6 @@
 ---
 name: accessibility
-description: Design, implement, test, or review web interfaces for people using keyboards, assistive technologies, zoom, alternative input, or adapted display settings. Apply when UI structure, content, forms, media, interaction, focus, or visual presentation can affect accessible use; do not claim conformance from automated checks alone.
+description: Design, implement, test, or review web interfaces for people using keyboards, screen readers, zoom, alternative input, or adapted display settings, using WCAG 2.2 and WAI-ARIA patterns: semantics, focus management, forms, contrast, motion, and media. Use for a11y fixes, audits, ARIA widgets, focus traps, and keyboard navigation; never claim conformance from automated checks alone. Not for visual design systems (use `ui-design`), React Native apps (use `react-native`), or localization and RTL (use `internationalization`).
 ---
 
 # Accessibility
@@ -20,9 +20,9 @@ Use the project's stated accessibility target. If none exists, use WCAG 2.2 Leve
 7. Fix root causes in shared primitives where safe, then retest affected variants and consumers.
 8. Report verified results, residual risks, environmental limits, and any criteria not tested.
 
-Do not redesign unrelated UI, install tooling, or change the support policy without authorization. When requirements conflict, explain the user impact and offer the smallest compliant alternative.
+Do not redesign unrelated UI, install tooling, or change the support policy without authorization. Route visual design-system decisions (use `ui-design`), localization and RTL (use `internationalization`), and native mobile apps (use `react-native`). When requirements conflict, explain the user impact and offer the smallest compliant alternative.
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** preserve or improve accessible names, roles, values, states, relationships, focus order, and keyboard operation.
 - **MUST** make all functionality available without a pointer unless the function inherently depends on path-based or multipoint input.
@@ -224,7 +224,19 @@ For high-impact products or novel interactions, include people with disabilities
 
 Avoid snapshot-only accessibility tests and brittle assertions over the entire accessibility tree. Keep manual test instructions for behavior automation cannot establish.
 
-## Review Output
+## Verification
+
+Before finishing, perform and record:
+
+1. Verify semantics, names, roles, states, relationships, and document structure.
+2. Complete critical tasks by keyboard with visible, logical focus.
+3. Test forms, errors, live updates, overlays, and navigation state.
+4. Check contrast, zoom, reflow, text spacing, forced colors, reduced motion, and responsive variants.
+5. Run the project's automated checks (for example eslint a11y rules, axe-core through the existing unit or E2E runner, or a browser audit) and representative assistive-technology checks (for example NVDA or JAWS with Chrome/Firefox, VoiceOver with Safari), recording versions.
+6. Confirm fixes do not change authorized product behavior or weaken security.
+7. Report the exact scope tested and do not overstate conformance.
+
+## Report
 
 Report findings with enough detail to reproduce and prioritize them:
 
@@ -242,14 +254,4 @@ Accessibility finding:
 
 Rank by user impact, task criticality, reach, and regression risk—not only conformance level. Separate confirmed failures from recommendations and uncertain compatibility observations.
 
-## Completion Checklist
-
-Before finishing:
-
-1. Verify semantics, names, roles, states, relationships, and document structure.
-2. Complete critical tasks by keyboard with visible, logical focus.
-3. Test forms, errors, live updates, overlays, and navigation state.
-4. Check contrast, zoom, reflow, text spacing, forced colors, reduced motion, and responsive variants.
-5. Run automated tools and representative assistive-technology checks.
-6. Confirm fixes do not change authorized product behavior or weaken security.
-7. Report the exact scope tested and do not overstate conformance.
+In the final report, list the checks actually run (tool, browser, assistive technology, versions) with results, separately from checks not run or only recommended. Never claim verification that was not performed.

@@ -1,6 +1,6 @@
 ---
 name: authorization
-description: Design, implement, test, or review access-control policies for actions, resources, fields, tenants, roles, attributes, and relationships. Apply when deciding what an authenticated or anonymous principal may do; use authentication guidance separately to establish identity.
+description: Design, implement, test, or review access control: permissions, roles (RBAC), attributes (ABAC), relationships and sharing (ReBAC), tenant isolation, field-level access, admin and impersonation paths. Use when deciding who may do what on which resource, or fixing cross-user or cross-tenant data exposure. Deny by default. Not for verifying identity, sessions, or tokens (use `authentication`), or API-wide abuse controls such as rate limits and SSRF (use `api-security`).
 ---
 
 # Authorization
@@ -22,7 +22,7 @@ Authorization is domain logic with security consequences. Model it visibly, test
 
 Do not broaden access, create roles, or migrate policy authority beyond the requested scope without approval from the policy owner.
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** deny when no explicit applicable allow rule exists.
 - **MUST** authorize every request and every item/field whose access can differ.
@@ -33,6 +33,7 @@ Do not broaden access, create roles, or migrate policy authority beyond the requ
 - **MUST NOT** rely on object identifiers being unguessable.
 - **MUST NOT** infer authorization from authentication, UI visibility, route reachability, or data possession alone.
 - **MUST NOT** put long-lived mutable permissions into tokens without a freshness/revocation model.
+- **MUST** get explicit user authorization for the specific tenant or environment before changing live roles, grants, or policy, or running shadow evaluation against production traffic.
 - **SHOULD** log policy decisions and changes without leaking sensitive resource data.
 
 ## Decision Model
@@ -201,7 +202,7 @@ In relationship systems, permission changes and resource content may require con
 
 Tokens may carry stable coarse grants when bounded by audience, issuer, expiry, and revocation risk. Resource-specific mutable permissions often belong in an authorization service/store.
 
-- Validate token cryptography and authentication separately.
+- Validate token cryptography and authentication separately (use `authentication`).
 - Treat claims as facts asserted by the trusted issuer only for their defined audience.
 - Map external groups/roles through an approved local policy; do not accept arbitrary names as local admin roles.
 - Keep scopes distinct from fine-grained resource authorization.
@@ -246,7 +247,7 @@ Use representative policy snapshots and isolate test tenants. Do not make tests 
 
 For high-impact policy changes, run shadow evaluation comparing old and new decisions, investigate differences, then progressively enforce. Never log full sensitive requests during shadowing.
 
-## Review Output
+## Report
 
 ```text
 Authorization decision:
@@ -260,4 +261,4 @@ Authorization decision:
 - Positive/negative validation and residual risk:
 ```
 
-Do not claim least privilege or tenant isolation because roles or middleware exist. Show the matrix, enforcement coverage, and negative test evidence.
+In the validation line, separate tests actually run (with results) from tests not run or only recommended; never claim verification that was not performed. Do not claim least privilege or tenant isolation because roles or middleware exist. Show the matrix, enforcement coverage, and negative test evidence.

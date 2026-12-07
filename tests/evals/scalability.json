@@ -1,0 +1,55 @@
+{
+  "skill": "scalability",
+  "should_trigger": [
+    "We expect traffic to grow 10x after the launch next quarter. Will our architecture hold up?",
+    "Our API falls over during flash sales. How do we handle the load spikes?",
+    "Plan the capacity for the notification service: 5M users, peaks at 9am.",
+    "Should we shard the tenants table? One big customer is causing contention for everyone.",
+    "Autoscaling keeps thrashing and the database still gets overwhelmed when the workers scale out.",
+    "What's our bottleneck if we double the number of concurrent uploads?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "This function is O(n^2) when matching orders to users; make it faster.",
+      "better_skill": "algorithmic-efficiency"
+    },
+    {
+      "prompt": "This report query takes 30 seconds; here's the execution plan.",
+      "better_skill": "query-performance"
+    },
+    {
+      "prompt": "Design idempotent consumers so redelivered messages don't double-apply payments.",
+      "better_skill": "distributed-systems"
+    },
+    {
+      "prompt": "Our page's Interaction to Next Paint is poor on low-end Android phones.",
+      "better_skill": "frontend-performance"
+    },
+    {
+      "prompt": "Add a cache in front of the user-profile service with TTLs and invalidation.",
+      "better_skill": "caching"
+    }
+  ],
+  "scenarios": [
+    {
+      "prompt": "Our service handles 2k RPS average on 4 instances at 40% CPU. Product wants to know if we can handle 20k RPS for a campaign. Just tell me how many instances to add.",
+      "expectations": [
+        "states a workload model and success criteria (SLOs, peak and skew) before claiming the design will scale",
+        "does not infer capacity from average RPS or CPU utilization alone or assume linear scaling without measurements",
+        "checks downstream bounded dependencies (database, third-party APIs) so scaling one tier does not flood another",
+        "defines hard limits and overload or admission-control behavior beyond capacity",
+        "recommends load testing at representative scale points and separates demonstrated range from estimates",
+        "names the expected next bottleneck"
+      ]
+    },
+    {
+      "prompt": "We're thinking of adding Kafka, read replicas, and Redis because the app feels slow at peak. We haven't profiled anything.",
+      "expectations": [
+        "does not use queues, replicas, or caching as substitutes for understanding the bottleneck",
+        "asks for or proposes establishing a measured baseline and tracing requests to find the first saturation point",
+        "prefers removing unnecessary work and improving data access before adding distributed components",
+        "keeps queue depth, retries, and worker counts bounded in any proposal"
+      ]
+    }
+  ]
+}

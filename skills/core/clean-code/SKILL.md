@@ -1,6 +1,6 @@
 ---
 name: clean-code
-description: Produce and refactor readable, maintainable production code with clear names, cohesive responsibilities, explicit data flow, and proportionate abstraction. Apply during implementation or structural improvement, but not as justification for unrelated cosmetic rewrites.
+description: Write and tidy readable, maintainable code: clear names, cohesive functions, explicit data flow and side effects, and proportionate abstraction, without unrelated cosmetic churn. Use when implementing code, or when asked to make code readable, rename things, simplify a function, or judge whether an abstraction is worth it. Not for multi-step restructuring of existing or legacy code (use `refactoring`), module boundaries (use `modular-design`), or reviewing a diff (use `code-review`).
 ---
 
 # Clean Code
@@ -20,9 +20,9 @@ When implementing or refactoring:
 5. Read the result as an unfamiliar maintainer: trace the main path, exceptional paths, inputs, outputs, and mutations.
 6. Remove accidental complexity and duplication introduced by the change, then validate behavior with the project's normal checks.
 
-Keep reasoning proportional. A small local change does not require redesigning its subsystem.
+Keep reasoning proportional. A small local change does not require redesigning its subsystem. For multi-step restructuring of existing or legacy code behind characterization tests (use `refactoring`); for type modeling in TypeScript (use `typescript`).
 
-## Non-Negotiable Guardrails
+## Guardrails
 
 - **MUST** preserve observable behavior, contracts, security properties, error semantics, ordering, concurrency assumptions, and data integrity unless the task explicitly changes them.
 - **MUST** follow repository-owned formatting, linting, typing, generated-code, and architectural conventions when they exist.
@@ -130,7 +130,7 @@ Keep changes reviewable and reversible.
 - Avoid new dependencies for behavior the existing stack can express clearly and safely.
 - Update tests and documentation that encode the changed contract, not every nearby artifact indiscriminately.
 
-## Validation
+## Verification
 
 Validate the code at the narrowest useful level, then broaden according to risk:
 
@@ -140,4 +140,8 @@ Validate the code at the narrowest useful level, then broaden according to risk:
 4. Inspect the diff for accidental churn, stale names or comments, hidden behavior changes, and unnecessary abstraction.
 5. Re-read important call sites to ensure the resulting API is harder to misuse and no more difficult to understand.
 
-Do not claim improved maintainability solely because code became shorter or used a fashionable pattern. Report material structural decisions, compatibility implications, and unresolved trade-offs; omit routine cosmetic detail.
+Do not claim improved maintainability solely because code became shorter or used a fashionable pattern.
+
+## Report
+
+Report material structural decisions, compatibility implications, and unresolved trade-offs; omit routine cosmetic detail. List the formatter, linter, type-check, and test commands actually run with their results, separately from checks that were not run or are only recommended. Never claim behavior is preserved or checks pass when they were not run.

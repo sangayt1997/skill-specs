@@ -1,4 +1,4 @@
-# Skill Specs
+# Skill Specs 
 
 > Portable, evidence-based software engineering skills for AI coding agents.
 

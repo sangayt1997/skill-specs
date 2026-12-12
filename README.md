@@ -1,6 +1,6 @@
 # Skill Specs
 
-> Portable, evidence-based software engineering skills for AI coding agents.
+> Portable, evidence-based software engineering skills for AI coding agents. 
 
 `skill-specs` is a collection of 53 [Agent Skills](https://agentskills.io/specification) covering the software development lifecycle, from requirements and architecture through implementation, testing, security, delivery, and operations. Each skill gives an agent a concrete working method, guardrails, and verification steps, and states which neighboring skill to use instead when a task is out of scope.
 
